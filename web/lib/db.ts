@@ -49,6 +49,9 @@ const IDENT = /^[a-z_][a-z0-9_]*$/;
 const DATE_COLUMN: Record<string, string | null> = {
   "models.crypto_market_daily": "day",
   "models.crypto_universe_daily": "day",
+  "models.crypto_marketcap_daily": "day",
+  "models.crypto_market_totals": "day",
+  "models.crypto_sector_caps": "day",
   "models.crypto_cycle_daily": "day",
   "models.crypto_cycle_event": "day",
   "models.crypto_cycle_anchor": "day",

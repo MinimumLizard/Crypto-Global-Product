@@ -14,7 +14,7 @@ import datetime as dt
 import logging
 import sys
 
-from ..core import db, settings as settings_mod
+from ..core import assets, db, settings as settings_mod
 from ..core.collector import code_version, ping
 from ..models import registry
 from ..models.framework import MARKETS, output_owners, run_version
@@ -28,6 +28,8 @@ def run(conn, names: list[str] | None = None, market: str | None = None, version
     then fails at the end, naming every failure."""
     manifests = registry.load_all()
     registry.publish(conn, manifests)
+    assets.sync(conn)               # the coin register, which crypto_marketcap reads (migration 0010)
+    conn.commit()
     owners = output_owners()
     chosen = [n for n in registry.order(manifests)
               if (not names or n in names) and (not market or manifests[n].market == market)]

@@ -205,3 +205,73 @@ export async function cryptoTrend(viewer: Viewer, pair: string, opts: { date?: s
     return { day, rows };
   });
 }
+
+export interface MarketCapCoin {
+  cmc_id: number;
+  day: string;
+  rank: number;
+  symbol: string;
+  name: string;
+  sector: string;
+  kind: "coin" | "stablecoin" | "pegged";
+  price: number;
+  market_cap: number | null;
+  share: number | null;
+  fully_diluted_market_cap: number | null;
+  volume_24h: number | null;
+  circulating_supply: number | null;
+  max_supply: number | null;
+  ret_24h: number | null;
+  ret_7d: number | null;
+  ret_30d: number | null;
+  pair: string | null;
+}
+
+export interface MarketTotals {
+  day: string;
+  coins: number;
+  total_market_cap: number;
+  total_volume_24h: number;
+  btc_share: number | null;
+  eth_share: number | null;
+  stablecoin_share: number | null;
+  top10_share: number | null;
+}
+
+export interface SectorCap {
+  day: string;
+  sector: string;
+  coins: number;
+  market_cap: number;
+  share: number;
+  ret_24h: number | null;
+  ret_7d: number | null;
+}
+
+/** The whole market on the latest snapshot day: totals, sectors by size, and the largest `limit` coins (all if
+ * omitted). Empty until CoinMarketCap's collector is switched on. */
+export async function cryptoMarketCaps(viewer: Viewer, opts: { limit?: number; date?: string } = {}): Promise<Result<{
+  day: string | null; totals: MarketTotals | null; sectors: SectorCap[]; coins: MarketCapCoin[]; history: MarketTotals[];
+}>> {
+  return withModel(viewer, "crypto_marketcap", async (g) => {
+    const day = await latestDay(g, "models.crypto_market_totals", null, cappedDate(g, opts.date));
+    if (!day) return { day: null, totals: null, sectors: [], coins: [], history: [] };
+    const [totals, sectors, coins, history] = await Promise.all([
+      readOutput<MarketTotals>(g, "models.crypto_market_totals", { where: "day = ?", params: [day] }),
+      readOutput<SectorCap>(g, "models.crypto_sector_caps", { where: "day = ?", params: [day], orderBy: "market_cap desc" }),
+      readOutput<MarketCapCoin>(g, "models.crypto_marketcap_daily", { where: "day = ?", params: [day], orderBy: "rank", limit: opts.limit ?? 1000 }),
+      readOutput<MarketTotals>(g, "models.crypto_market_totals", { where: "day <= ?", params: [day], orderBy: "day" }),
+    ]);
+    return { day, totals: totals[0] ?? null, sectors, coins, history };
+  });
+}
+
+/** The latest market capitalisation of every coin that has a Bitstamp pair, keyed by pair (for the markets table). */
+export async function cryptoPairCaps(viewer: Viewer): Promise<Result<Record<string, MarketCapCoin>>> {
+  return withModel(viewer, "crypto_marketcap", async (g) => {
+    const day = await latestDay(g, "models.crypto_market_totals", null, cappedDate(g, undefined));
+    if (!day) return {};
+    const rows = await readOutput<MarketCapCoin>(g, "models.crypto_marketcap_daily", { where: "day = ? and pair is not null", params: [day] });
+    return Object.fromEntries(rows.map((r) => [r.pair!, r]));
+  });
+}

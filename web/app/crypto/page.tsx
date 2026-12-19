@@ -12,9 +12,9 @@ import PreviewNote from "@/components/PreviewNote";
 import Sparkline from "@/components/Sparkline";
 import Term from "@/components/Term";
 import { lineOption, weeklyPoints } from "@/lib/charts";
-import { SECTORS, coinName, dollars, price } from "@/lib/crypto-display";
-import { cryptoCycle, cryptoHistory, cryptoOverview, cryptoUniverse } from "@/lib/data/crypto";
-import { NONE, date, pct, tone } from "@/lib/format";
+import { SECTORS, bigDollars, coinName, dollars, price } from "@/lib/crypto-display";
+import { cryptoCycle, cryptoHistory, cryptoMarketCaps, cryptoOverview, cryptoPairCaps, cryptoUniverse } from "@/lib/data/crypto";
+import { NONE, date, pct, percent, tone } from "@/lib/format";
 import { board, breadth, fromPeg, sectors } from "@/lib/markets";
 import { getViewer } from "@/lib/viewer";
 
@@ -27,9 +27,11 @@ export async function generateMetadata() {
 
 export default async function CryptoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [t, viewer, query] = await Promise.all([getTranslations(), getViewer(), searchParams]);
-  const [overview, universe, btc, cycle] = await Promise.all([
+  const [overview, universe, caps, whole, btc, cycle] = await Promise.all([
     cryptoOverview(viewer),
     cryptoUniverse(viewer),
+    cryptoPairCaps(viewer),
+    cryptoMarketCaps(viewer, { limit: 0 }),
     cryptoHistory(viewer, "btcusd"),
     cryptoCycle(viewer, "btcusd"),
   ]);
@@ -93,7 +95,8 @@ export default async function CryptoPage({ searchParams }: { searchParams: Promi
           {!markets.ranked && <p className="small muted">{t("markets.unranked")}</p>}
           {/* Coins priced in US dollars share one table, so every column compares like with like; pairs priced in
               bitcoin (ETH/BTC) are linked below it. */}
-          <CoinTable id="markets-table" rows={tableRows} recent={overview.data?.recent ?? {}} ranked={markets.ranked} sectorChoice={!asked} />
+          <CoinTable id="markets-table" rows={tableRows} recent={overview.data?.recent ?? {}} ranked={markets.ranked} sectorChoice={!asked}
+                     caps={caps.access.allowed ? caps.data ?? {} : {}} />
 
           {markets.thin.length > 0 && !asked && (
             <details className="card thin-coins" style={{ marginTop: 24 }}>
@@ -155,6 +158,13 @@ export default async function CryptoPage({ searchParams }: { searchParams: Promi
           {markets.ranked && (
             <p className="small muted">{t("markets.coverage", { listed: markets.listed.length, thin: markets.thin.length, pegged: markets.pegged.length })}</p>
           )}
+          <p className="small">
+            {whole.access.allowed && whole.data?.totals ? t("wholeMarket.line", {
+              cap: bigDollars(whole.data.totals.total_market_cap), n: whole.data.totals.coins,
+              btc: percent(whole.data.totals.btc_share == null ? null : whole.data.totals.btc_share * 100, 1),
+            }) + " " : null}
+            <Link href="/crypto/whole-market">{t("wholeMarket.link")} →</Link>
+          </p>
           <p className="small muted" style={{ marginTop: 12 }}>{t("crypto.utcDay")} {t("crypto.history")}</p>
         </>
       )}
@@ -199,7 +209,7 @@ export default async function CryptoPage({ searchParams }: { searchParams: Promi
         </>
       )}
 
-      <ModelFooter models={["crypto_market", "crypto_universe", "crypto_cycle"]} shownAbove={["crypto_risk"]} />
+      <ModelFooter models={["crypto_market", "crypto_universe", "crypto_marketcap", "crypto_cycle"]} shownAbove={["crypto_risk"]} />
     </>
   );
 }

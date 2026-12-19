@@ -110,6 +110,29 @@
         }
       ]
     },
+    "crypto_marketcap": {
+      "current_version": "1.0.0",
+      "disclaimer_key": "crypto_risk",
+      "free_preview": null,
+      "market": "crypto",
+      "method_md": "# The whole crypto market by size (crypto_marketcap)\n\n## What it shows\n\nOur price history comes from one exchange, Bitstamp, which lists about a hundred coins. Thousands more exist. This\nmodel describes the whole market on each day: the 1,000 largest crypto-assets by market capitalisation, each coin's\nshare of their total, the sector it belongs to, and the totals: how large the market is, how much of it is bitcoin,\nether or stablecoins, and how large each sector is.\n\nThese are descriptions of the market on a given day. They are not forecasts, and size says nothing about whether a\ncoin is any good.\n\n## Inputs\n\n- **CoinMarketCap's latest listings** (`crypto.market_snapshot`), read once a day: for each of the 1,000 largest coins,\n  its price in US dollars, market capitalisation (price \u00d7 circulating supply, as CoinMarketCap counts the supply),\n  fully diluted value (price \u00d7 the most coins that can ever exist, or the total supply), 24-hour trading volume across\n  the exchanges CoinMarketCap follows, its supplies, its changes over 24 hours, 7 and 30 days, and CoinMarketCap's own\n  descriptive tags. Data provided by CoinMarketCap.com.\n- **The coin register** (`config/crypto_assets.yaml`, copied to `crypto.asset_register` before each run): our own\n  names, sectors and kinds for the coins we describe.\n- **Bitstamp's candles** (`crypto.ohlc_daily`): only to know which coins also have a long price history on this site.\n\n## Method (version 1.0.0)\n\nFor each UTC day with a snapshot:\n\n- **Rank** = the coin's place by market capitalisation among that day's coins (1 = largest). Coins with no market\n  capitalisation (CoinMarketCap cannot count their supply) come last, in CoinMarketCap's own order.\n- **Share** (also called dominance) = the coin's market capitalisation \u00f7 the sum of every coin's in the snapshot.\n- **Sector and kind**: the coin register's, when it names the coin's ticker. Otherwise, from CoinMarketCap's tags:\n  a stablecoin tag makes it a stablecoin; a tag for tokenised gold or commodities makes it a pegged token; otherwise\n  the first matching rule in `tag_sectors` (memes before platforms, so a meme coin on its own network is a meme\n  coin), or \"other\". Tickers are not unique: when two coins share one, only the larger takes the register's entry.\n- **Price history on this site**: a coin is linked to the Bitstamp pair `<ticker>usd` when that pair had a candle in\n  the seven days up to the snapshot (only the larger of two coins with the same ticker).\n- **Totals**: the number of coins with a market capitalisation, their total market capitalisation and 24-hour volume,\n  and the shares of bitcoin, ether, all stablecoins and the ten largest coins.\n- **Sectors**: each sector's coins, total market capitalisation and share, and its change over 24 hours and 7 days,\n  each coin weighted by its market capitalisation (so the largest coins move a sector most).\n\nEach day uses that day's snapshot only, so a day's rows do not change when later days arrive (tested).\n\n## Limits\n\n- **The 1,000 largest coins, not every coin.** The total is the sum over the snapshot; the many coins outside it are\n  very small, so they change the total by little, but it is not every coin that exists.\n- **Market capitalisation depends on circulating supply as CoinMarketCap counts it**, which is an estimate for many\n  coins (coins held by a project's team or locked in contracts may or may not be counted). It measures size at\n  today's price, not what all of them would fetch if they changed hands at once.\n- **Prices here are CoinMarketCap's averages across exchanges**, so they differ a little from the Bitstamp closes on\n  the rest of the site, and they are taken when the snapshot is read (shortly after 00:00 UTC), not at a day's close.\n- **Volume across many exchanges** includes venues whose reported volume is hard to check.\n- **History begins on the first day we read a snapshot**: CoinMarketCap's free plan gives today's figures only.\n\n## Sources\n\nCoinMarketCap API, Basic plan, \"Listings Latest\": https://coinmarketcap.com/api/documentation/v1/ . Data provided by\nCoinMarketCap.com. The Basic plan's commercial terms allow display in a product like this one; the owners confirm in\nwriting before it is switched on (config/sources.yaml).\n",
+      "minimum_tier": "free",
+      "outputs": [
+        "models.crypto_marketcap_daily",
+        "models.crypto_market_totals",
+        "models.crypto_sector_caps"
+      ],
+      "recent_window": null,
+      "summary_key": "models.crypto_marketcap.summary",
+      "title_key": "models.crypto_marketcap.title",
+      "versions": [
+        {
+          "changes": null,
+          "method_version": "1.0.0",
+          "status": "current"
+        }
+      ]
+    },
     "crypto_trend_bands": {
       "current_version": "1.0.0",
       "disclaimer_key": "crypto_risk",

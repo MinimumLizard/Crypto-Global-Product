@@ -6,12 +6,12 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 
 import { SITE_WIDE_DISCLAIMERS } from "@/components/Disclaimer";
-import { coinName, dollars, price } from "../crypto-display";
-import { cryptoCycle, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
+import { bigDollars, coinName, dollars, price } from "../crypto-display";
+import { cryptoCycle, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
 import { board } from "../markets";
 import { chartLatest, networkLatest } from "../data/charts";
 import type { Viewer } from "../entitlements";
-import { date, int, num, pct, ratio, tone } from "../format";
+import { date, int, num, pct, percent, ratio, tone } from "../format";
 import { registry } from "../registry";
 import type { Digest, Section } from "./digest";
 
@@ -30,7 +30,10 @@ const translator = () => getTranslations();
 type T = Awaited<ReturnType<typeof translator>>;
 
 async function cryptoSections(t: T, viewer: Viewer, links: Links): Promise<{ day: string | null; sections: Section[]; preheader: string }> {
-  const [overview, universe] = await Promise.all([cryptoOverview(viewer), cryptoUniverse(viewer)]);
+  const [overview, universe, whole] = await Promise.all([cryptoOverview(viewer), cryptoUniverse(viewer), cryptoMarketCaps(viewer, { limit: 0 })]);
+  const totals = whole.access.allowed ? whole.data?.totals : null;
+  const wholeLine = totals ? ` ${t("wholeMarket.line", { cap: bigDollars(totals.total_market_cap), n: totals.coins,
+    btc: percent(totals.btc_share == null ? null : totals.btc_share * 100, 1) })}` : "";
   const day = overview.data?.day ?? null;
   if (!day) return { day: null, sections: [], preheader: "" };
   // The ten most traded listed coins, then ETH/BTC (the whole list is on the site).
@@ -41,7 +44,7 @@ async function cryptoSections(t: T, viewer: Viewer, links: Links): Promise<{ day
   const plans = `${links.site}/plans`;
   const sections: Section[] = [{
     title: t("email.crypto.numbers"),
-    intro: t("email.crypto.intro"),
+    intro: t("email.crypto.intro") + wholeLine,
     table: {
       head: [t("email.crypto.asset"), t("email.crypto.close"), t("email.crypto.fromHigh"), t("email.crypto.traded"), t("email.crypto.week")],
       rows: rows.map((r) => ({ cells: [name(r.pair), price(r.close, r.asset.quote), pct(r.drawdown, 1), dollars(r.universe?.med_dollar_volume_30d), pct(r.ret_7d, 1)], tone: tone(r.ret_7d) })),

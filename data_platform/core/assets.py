@@ -145,3 +145,14 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def sync(conn, reg: Register | None = None) -> int:
+    """Copy the register into crypto.asset_register (migration 0010), which models read. Replaces it whole, in the
+    caller's transaction. Returns the number of entries."""
+    reg = reg or load()
+    conn.execute("delete from crypto.asset_register")
+    with conn.cursor() as cur:
+        cur.executemany("insert into crypto.asset_register (symbol, name, sector, kind) values (%s, %s, %s, %s)",
+                        [(s, a.name, a.sector, a.kind) for s, a in sorted(reg.assets.items())])
+    return len(reg.assets)

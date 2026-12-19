@@ -5,6 +5,7 @@ import Sparkline from "./Sparkline";
 import Term from "./Term";
 import { dollars, price } from "@/lib/crypto-display";
 import { pct, percent, tone } from "@/lib/format";
+import type { MarketCapCoin } from "@/lib/data/crypto";
 import type { MarketRow } from "@/lib/markets";
 
 // The markets table, in the manner of a research terminal: every listed coin's latest close and its changes, its
@@ -12,8 +13,9 @@ import type { MarketRow } from "@/lib/markets";
 // coin to the visitor's watchlist. All of it is rendered here; public/terminal.js only sorts, filters and stars (the
 // search box, the sector filter, the stars and the watchlist switch appear once it runs). The "#" column is the coin's
 // rank by how much it trades on our price source, not a judgement of it.
-export default async function CoinTable({ id, rows, recent, ranked = true, sectorChoice = true }: {
+export default async function CoinTable({ id, rows, recent, ranked = true, sectorChoice = true, caps = {} }: {
   id: string; rows: MarketRow[]; recent: Record<string, number[]>; ranked?: boolean; sectorChoice?: boolean;
+  caps?: Record<string, MarketCapCoin>; // market capitalisation by pair, once CoinMarketCap's snapshot is switched on
 }) {
   const t = await getTranslations();
   const num = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? String(v) : "");
@@ -21,6 +23,7 @@ export default async function CoinTable({ id, rows, recent, ranked = true, secto
     ["price", t("markets.price")], ["d1", t("crypto.d1")], ["d7", t("crypto.d7")], ["d30", t("crypto.d30")],
     ["y1", t("crypto.y1")], ["dd", t("markets.fromHigh")], ["vol", t("markets.vol30")], ["traded", t("markets.traded")],
   ] as const;
+  const withCaps = rows.some((r) => caps[r.pair]?.market_cap != null);
   const present = [...new Set(rows.map((r) => r.asset.sector))];
   return (
     <>
@@ -47,6 +50,7 @@ export default async function CoinTable({ id, rows, recent, ranked = true, secto
                     : k === "traded" ? <Term id="dollarVolume">{label}</Term> : label}
                 </th>
               ))}
+              {withCaps && <th className="num hide-sm" data-col={cols.length + 3} tabIndex={0}><Term id="marketCap">{t("markets.marketCap")}</Term></th>}
               <th className="spark-col">{t("markets.last90")}</th>
             </tr>
           </thead>
@@ -75,6 +79,7 @@ export default async function CoinTable({ id, rows, recent, ranked = true, secto
                   <td className="num hide-sm" data-v={num(r.drawdown)}>{pct(r.drawdown, 1)}</td>
                   <td className="num hide-sm" data-v={num(r.vol_30d)}>{percent(r.vol_30d == null ? null : r.vol_30d * 100, 0)}</td>
                   <td className="num hide-sm" data-v={num(r.universe?.med_dollar_volume_30d)}>{dollars(r.universe?.med_dollar_volume_30d)}</td>
+                  {withCaps && <td className="num hide-sm" data-v={num(caps[r.pair]?.market_cap)}>{dollars(caps[r.pair]?.market_cap)}</td>}
                   <td className="spark-col"><Sparkline values={recent[r.pair] ?? []} label={`${asset.name}, ${t("markets.last90")}`} /></td>
                 </tr>
               );

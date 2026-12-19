@@ -84,10 +84,11 @@ export function price(v: number | null | undefined, quote: "USD" | "BTC" = "USD"
   return `$${num(v, dp)}`;
 }
 
-/** US dollars in short form: "$1.2M", "$48K", "$950". */
+/** US dollars in short form: "$1.55T", "$1.2M", "$48K", "$950". */
 export function dollars(v: number | null | undefined): string {
   if (typeof v !== "number" || !Number.isFinite(v)) return num(v);
   const a = Math.abs(v);
+  if (a >= 1e12) return `$${num(v / 1e12, 2)}T`;
   if (a >= 1e9) return `$${num(v / 1e9, 1)}B`;
   if (a >= 1e6) return `$${num(v / 1e6, 1)}M`;
   if (a >= 1e3) return `$${num(v / 1e3, 0)}K`;
@@ -98,3 +99,11 @@ export function dollars(v: number | null | undefined): string {
 export function coinName(asset: CryptoAsset, t: (key: "crypto.inBitcoinName", values: { name: string }) => string): string {
   return asset.quote === "USD" ? asset.name : t("crypto.inBitcoinName", { name: asset.name });
 }
+
+/** A large count in short form: "19.9M", "1.2B", "845K", "950". */
+export function compact(v: number | null | undefined): string {
+  return dollars(v).replace("$", "");
+}
+
+/** Dollars for very large totals: "$3.21T" (the same as dollars(), kept for the places that show totals). */
+export const bigDollars = dollars;

@@ -143,6 +143,10 @@
       "title": "Which coins are listed",
       "summary": "Every coin Bitstamp prices in US dollars, how much of it changes hands each day, and whether it trades enough to be listed beside the others."
     },
+    "crypto_marketcap": {
+      "title": "The whole market by size",
+      "summary": "The 1,000 largest crypto-assets by market capitalisation each day, with each coin's share of the total, its sector, and the sizes of bitcoin, stablecoins and every sector."
+    },
     "crypto_cycle": {
       "title": "Crypto cycles and long averages",
       "summary": "Long moving averages, the Pi cycle lines and the days they crossed, the bitcoin halvings, each cycle's peak and low, and monthly returns."
@@ -1538,7 +1542,8 @@
     "fromPeg": "From $1",
     "unranked": "Coins are listed in the order of the ten best-known coins until the daily ranking has been computed.",
     "coverage": "We cover every coin Bitstamp prices in US dollars: {listed} listed here, {thin} traded too thinly, {pegged} stablecoins and gold tokens. Bitstamp adds and removes coins over time; so do we, automatically.",
-    "sectorBig": "The large figure in each box is the middle coin's change over 7 days. Choose a sector to list its coins."
+    "sectorBig": "The large figure in each box is the middle coin's change over 7 days. Choose a sector to list its coins.",
+    "marketCap": "Market cap"
   },
   "portfolio": {
     "title": "My coins",
@@ -1596,5 +1601,36 @@
     "pegged": "Listed apart (a stablecoin or pegged token)",
     "notDeep": "The chart library covers the most traded coins in full. {name} is not among them yet: it joins once it ranks in the top {top} at a month's end, and stays from then on.",
     "deepSince": "In the chart library since {date}."
+  },
+  "wholeMarket": {
+    "title": "The whole crypto market",
+    "intro": "Every large crypto-asset, not only the ones our price history covers: the 1,000 largest coins by market capitalisation, how the market divides between bitcoin, stablecoins and each sector, and each coin's size.",
+    "notYet": "Market capitalisation figures for the whole market are not available yet. Our price history covers every coin Bitstamp prices in US dollars.",
+    "seeCovered": "See the coins we cover",
+    "total": "Total market capitalisation",
+    "coins": "across the {n, number} largest coins",
+    "btcShare": "Bitcoin's share",
+    "ethShare": "Ether's share: {pct}",
+    "stableShare": "Stablecoins' share",
+    "top10": "The ten largest coins: {pct}",
+    "volume": "Traded in 24 hours",
+    "volumeSub": "across the exchanges CoinMarketCap follows",
+    "historyChart": "Total market capitalisation of the largest coins, each day since our first snapshot (US dollars)",
+    "sectorsTitle": "Sectors by size",
+    "sectorsIntro": "How the market divides between sectors. A sector's change weights each coin by its size, so the largest coins move it most.",
+    "coinsCol": "Coins",
+    "capCol": "Market cap",
+    "shareCol": "Share",
+    "volCol": "Volume, 24 hours",
+    "supplyCol": "Coins in circulation",
+    "d1": "24 hours",
+    "coinsTitle": "Every coin by size",
+    "showing": "The largest {n, number} of {total, number}",
+    "history": "price history here",
+    "showMore": "Show the largest {n, number}",
+    "showAll": "Show all {n, number}",
+    "attribution": "Data provided by CoinMarketCap.com: prices are averages across exchanges, taken shortly after 00:00 UTC, so they differ a little from the Bitstamp closes on the rest of this site.",
+    "link": "The whole market by size",
+    "line": "The whole market: {cap} across the {n, number} largest coins, {btc} of it bitcoin."
   }
 }

@@ -17,6 +17,7 @@ tiers: [free, plus, pro, professional]
 models:
   # Crypto (decision 0019; a prototype until Bitstamp's data licence is signed)
   crypto_market:        { minimum_tier: free }    # prices, returns, drawdown from the high, volatility, ETH/BTC
+  crypto_marketcap:     { minimum_tier: free }    # the whole market by size: market caps, shares, sectors (CoinMarketCap, once switched on)
   crypto_universe:      { minimum_tier: free }    # which coins are listed, how much each trades, its sector rank (decision 0028)
   crypto_cycle:         { minimum_tier: plus, free_preview: { delay_days: 7 } }
                         # long averages, Pi cycle lines, halvings, cycle table, monthly returns: free sees them a week late

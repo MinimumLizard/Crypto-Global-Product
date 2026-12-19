@@ -52,6 +52,7 @@ test("a coin is known from its pair alone, named and grouped by the coin registe
 
 test("dollar amounts in short form", () => {
   expect(dollars(1_234_567)).toBe("$1.2M");
+  expect(dollars(1.55e12)).toBe("$1.55T");
   expect(dollars(48_200)).toBe("$48K");
   expect(dollars(950)).toBe("$950");
   expect(dollars(null)).toBe("—");
