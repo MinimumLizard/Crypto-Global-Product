@@ -1,0 +1,27 @@
+name: crypto_breadth
+market: crypto
+title_key: models.crypto_breadth.title
+summary_key: models.crypto_breadth.summary
+disclaimer_key: crypto_risk
+requires_datasets:
+  - crypto.ohlc_daily
+  - crypto.asset_register
+outputs:
+  - models.crypto_breadth_daily
+  - models.crypto_sector_index
+  - models.crypto_correlation
+versions:
+  - method_version: "1.0.0"
+    status: current
+    requires_models: { crypto_universe: "1.0.0" }
+    parameters:
+      quote: usd
+      btc: btcusd                  # the coin the others are compared with
+      averages: [50, 200]          # the share of listed coins closing above their 50- and 200-day averages
+      up_days: 30                  # the share whose close is above the close 30 days earlier
+      versus_btc_days: 90          # the share whose 90-day change is larger than bitcoin's
+      corr_days: 90                # correlations use the last 90 daily log returns ...
+      corr_min_obs: 60             # ... and need 60 of them, both coins trading on the same days
+      min_coins: 5                 # a breadth share is shown once at least 5 listed coins can be measured
+      sector_min_members: 3        # a sector index starts on the first day 3 of its coins are listed, at 100
+      matrix_top_n: 20             # the correlation table: the 20 most traded listed coins, on Sundays

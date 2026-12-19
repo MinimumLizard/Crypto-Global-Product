@@ -5,7 +5,7 @@
 import { type ModelName, type Tier, TIERS, modelEntry } from "./registry";
 
 export const CATEGORIES = [
-  "price", "returns", "cycles", "momentum", "risk", "relative", "network", "marketcap", "onchain", "derivatives", "macro", "tradfi",
+  "price", "returns", "cycles", "momentum", "risk", "relative", "breadth", "network", "marketcap", "onchain", "derivatives", "macro", "tradfi",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -67,6 +67,10 @@ export const CHARTS: ChartSpec[] = [
   live("price-in-bitcoin", "relative", "alts", ["crypto_charts"]),
   live("correlation", "relative", "alts", ["crypto_charts"]),
   live("beta", "relative", "alts", ["crypto_charts"]),
+  // Across the listed coins (decision 0029)
+  live("market-breadth", "breadth", "all", ["crypto_breadth"]),
+  live("sector-indices", "breadth", "all", ["crypto_breadth"]),
+  live("correlation-table", "breadth", "all", ["crypto_breadth"]),
   // The Bitcoin network (free: read from the network itself)
   live("supply-issuance", "network", "btc", ["btc_network"], "network"),
   live("hash-rate", "network", "btc", ["btc_network"], "network"),

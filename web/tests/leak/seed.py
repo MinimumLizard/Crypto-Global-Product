@@ -73,6 +73,17 @@ def seed(conn) -> dict:
     put("crypto_events", "models.crypto_regulator_news", [
         {"agency": "sec", "guid": "2026-999", "day": NEW, "title": "Release about Solana", "link": "https://www.sec.gov/newsroom/press-releases/2026-999",
          "pairs": ["solusd"]}])
+    # How widely the coins move together (Charts, a week late for free): the number of listed coins is the marker.
+    def breadth(day, coins):
+        return {"day": day, "coins": coins, "above_50d": 0.5, "n_50d": coins, "above_200d": 0.25, "n_200d": coins,
+                "up_30d": 0.5, "n_up_30d": coins, "ahead_btc_90d": 0.125, "n_ahead_btc_90d": coins - 1,
+                "avg_corr_btc_90d": 0.625}
+    put("crypto_breadth", "models.crypto_breadth_daily", [breadth(OLD, 4979), breadth(NEW, 4987)])
+    put("crypto_breadth", "models.crypto_sector_index", [
+        {"sector": s, "day": d, "level": 100.0 if d == OLD else 120.0, "members": 3, "ret_1d": None if d == OLD else 0.2}
+        for s in ("all", "platforms") for d in (OLD, NEW)])
+    put("crypto_breadth", "models.crypto_correlation", [
+        {"day": d, "pair_a": "btcusd", "pair_b": "ethusd", "corr": 0.75} for d in (OLD, NEW)])
     # The whole market by size (free, from CoinMarketCap): the day's total is the marker.
     put("crypto_marketcap", "models.crypto_market_totals", [
         {"day": d, "coins": 1000, "total_market_cap": cap, "total_volume_24h": 1.0e11, "btc_share": 0.58,
@@ -129,6 +140,7 @@ def seed(conn) -> dict:
         "models": {
             "crypto_market": {"new": {"api": ["77777.31"], "page": ["$77,777.31"]}, "old": {"api": [], "page": []}},
             "crypto_universe": {"new": {"api": ["81234567"], "page": ["$81.2M"]}, "old": {"api": [], "page": []}},
+            "crypto_breadth": {"new": {"api": ["4987"], "page": ["4,987"]}, "old": {"api": ["4979"], "page": ["4,979"]}},
             "crypto_events": {"new": {"api": ["168787.87"], "page": ["$168,787.87"]}, "old": {"api": [], "page": []}},
             "crypto_marketcap": {"new": {"api": ["3210987654321"], "page": ["$3.21T"]}, "old": {"api": [], "page": []}},
             "crypto_cycle": {"new": {"api": ["55555.17", "63636.11"], "page": ["$55,555.17"]},
@@ -152,6 +164,7 @@ def seed(conn) -> dict:
                   "crypto_universe": ["$81.2M"],
                   "crypto_marketcap": ["$3.21T"],
                   "crypto_events": ["$168,787.87"],
+                  "crypto_breadth": ["4,987", "4,979"],
                   "crypto_cycle": ["$55,555.17", "$44,444.13", "$33,333.19"],
                   "crypto_trend_bands": ["$123,456.78", "$98,765.43"],
                   "crypto_charts": ["$45,454.21", "$43,434.19"],

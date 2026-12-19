@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 
 import { SITE_WIDE_DISCLAIMERS } from "@/components/Disclaimer";
 import { bigDollars, coinName, dollars, price } from "../crypto-display";
-import { cryptoCycle, cryptoEvents, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
+import { cryptoBreadth, cryptoCycle, cryptoEvents, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
 import { FEED_KINDS, eventName, eventText } from "../events";
 import { addDays } from "../time";
 import { board } from "../markets";
@@ -63,6 +63,25 @@ async function cryptoSections(t: T, viewer: Viewer, links: Links): Promise<{ day
       empty: t("events.none"),
       link: { label: t("email.crypto.seeMarkets"), href: `${links.site}/crypto` },
     });
+  }
+
+  // Across the market (Charts): the latest breadth figures, never a week-old free preview in an e-mail.
+  const breadthLatest = await cryptoBreadth(viewer, { latest: true });
+  const bl = breadthLatest.access.allowed && !breadthLatest.access.maxDate ? breadthLatest.data?.[0] ?? null : null;
+  const share = (v: number | null) => percent(v == null ? null : v * 100, 0);
+  if (bl) {
+    sections.push({
+      title: t("email.crypto.breadth"), intro: t("email.crypto.breadthIntro"),
+      lines: [
+        { label: t("email.crypto.breadthCoins"), value: int(bl.coins) },
+        { label: t("email.crypto.breadthAbove200"), value: share(bl.above_200d) },
+        { label: t("email.crypto.breadthAhead"), value: share(bl.ahead_btc_90d) },
+        { label: t("email.crypto.breadthCorr"), value: num(bl.avg_corr_btc_90d, 2) },
+      ],
+      link: { label: t("email.crypto.link"), href: `${links.site}/charts/market-breadth` },
+    });
+  } else {
+    sections.push({ title: t("email.crypto.breadth"), locked: { text: t("email.crypto.breadthLocked"), cta: t("email.crypto.seePlans"), href: `${links.site}/plans`, model: "crypto_breadth" } });
   }
 
   // Plus and Pro: a subscriber below the tier gets the invitation, never the figures (and not a delayed free preview

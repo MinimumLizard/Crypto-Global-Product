@@ -42,6 +42,31 @@
         }
       ]
     },
+    "crypto_breadth": {
+      "current_version": "1.0.0",
+      "disclaimer_key": "crypto_risk",
+      "free_preview": {
+        "delay_days": 7
+      },
+      "market": "crypto",
+      "method_md": "# How widely the coins move together (crypto_breadth)\n\n## What it shows\n\nA price chart of one coin cannot say whether the rest of the market is doing the same thing. This model looks across\nevery coin the site lists (model crypto_universe) and measures, each day, how many of them are rising, how closely they\nfollow bitcoin, and how each sector has done as a group. It describes the past; it is not a forecast and is not a\nsignal to do anything.\n\n## Inputs\n\n- Bitstamp's daily closes (`crypto.ohlc_daily`) for every pair priced in US dollars.\n- The coin universe's daily list (`models.crypto_universe_daily`, version 1.0.0): which coins were listed each day,\n  and their rank by how much they trade. Stablecoins, tokens pegged to gold and government currencies are never\n  listed, so they never count here.\n- The coin register (`crypto.asset_register`, copied from `config/crypto_assets.yaml`): each coin's sector.\n\n## Method (version 1.0.0)\n\n**Breadth, daily.** On each day D, among the coins listed on D that have a close on D:\n\n- *Above the 50-day (200-day) average*: the share whose close is above the simple average of its last 50 (200) daily\n  closes. Only coins with 50 (200) closes are measured.\n- *Up over 30 days*: the share whose close is above its close 30 days earlier.\n- *Ahead of bitcoin over 90 days*: among coins other than bitcoin, the share whose change over the last 90 days is\n  larger than bitcoin's change over the same days.\n- *Average correlation with bitcoin*: for each coin other than bitcoin, the correlation of its daily log returns with\n  bitcoin's over the last 90 days (at least 60 days on which both traded); then the plain average across coins.\n\nEach share is the number of coins meeting the test divided by the number that could be measured. It is left empty\nwhen fewer than 5 coins can be measured, because a share of two or three coins says little. The counts are stored\nwith each share.\n\n**Sector indices, daily.** For each sector of the coin register, and for all listed coins together (\"all\"), the\nindex's change on day D is the plain (equal-weighted) average of the day's change of every coin in the group that was\nlisted on day D \u2212 1 and has closes on both days. Membership therefore changes as coins join and leave the list, and a\ncoin counts only from the day after it is first listed. The index starts at 100 on the first day at least 3 such coins\ncan be measured, and multiplies by (1 + the day's average change) after that. A day with fewer than 3 is not shown, and\nthe index carries on from its last value.\n\nEqual weights mean a small coin counts as much as a large one, which shows how the typical coin in a sector did. That\nis different from an index weighted by market size, which mostly shows the largest coin.\n\n**Correlation table, Sundays.** On each Sunday, the 20 coins with the best rank by trading that day: for each pair of\nthem, the correlation of daily log returns over the last 90 days, with at least 60 days on which both traded.\n\n## Point in time\n\nEvery figure for day D uses closes and listings up to D only, so it does not change when later days arrive (the tests\ncheck this). One exception: a coin's sector is the register's current one. If the register moves a coin to another\nsector, both sectors' histories are recomputed, and the framework keeps the old rows as revisions.\n\n## Limits\n\n- Bitstamp lists fewer coins than the whole market, and its list changed over the years: the early years have only a\n  handful of coins, so the shares and indices there rest on few coins (the counts show how few).\n- Prices are Bitstamp's alone, and a coin that trades little can move a lot in one day; the listing rules keep the\n  thinnest coins out, but an equal-weighted index still feels a small coin's jumps.\n- Correlation measures whether daily moves line up, not their size, and it changes over time.\n",
+      "minimum_tier": "plus",
+      "outputs": [
+        "models.crypto_breadth_daily",
+        "models.crypto_sector_index",
+        "models.crypto_correlation"
+      ],
+      "recent_window": null,
+      "summary_key": "models.crypto_breadth.summary",
+      "title_key": "models.crypto_breadth.title",
+      "versions": [
+        {
+          "changes": null,
+          "method_version": "1.0.0",
+          "status": "current"
+        }
+      ]
+    },
     "crypto_charts": {
       "current_version": "1.0.0",
       "disclaimer_key": "crypto_risk",

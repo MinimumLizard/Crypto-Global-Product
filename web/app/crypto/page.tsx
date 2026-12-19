@@ -72,6 +72,7 @@ export default async function CryptoPage({ searchParams }: { searchParams: Promi
             <section>
               <h2>{t("markets.sectorsTitle")}</h2>
               <p className="section-sub">{t("markets.sectorsIntro")}</p>
+              <p className="small"><Link href="/charts/sector-indices">{t("markets.sectorIndexLink")}</Link> · <Link href="/charts/market-breadth">{t("markets.breadthLink")}</Link></p>
               <div className="tiles sectors">
                 {groups.map((g) => (
                   <Link key={g.sector} href={`/crypto?sector=${g.sector}#markets`} className={`tile stat sector-tile${asked === g.sector ? " current" : ""}`}>

@@ -24,6 +24,8 @@ models:
                         # long averages, Pi cycle lines, halvings, cycle table, monthly returns: free sees them a week late
   crypto_trend_bands:    { minimum_tier: pro }     # bitcoin's long-run trend bands, re-fitted daily
   crypto_charts:        { minimum_tier: plus }    # the chart library's price lines: long averages, RSI, MACD, Bollinger, returns, risk, against bitcoin
+  crypto_breadth:       { minimum_tier: plus, free_preview: { delay_days: 7 } }
+                        # how widely the listed coins move together: breadth, sector indices, correlations (decision 0029); free sees them a week late
   btc_network:          { minimum_tier: plus }    # the Bitcoin network from its own blocks: supply, issuance, difficulty, hash rate, halving countdown, Puell
 
 # Computed and stored, but served to nobody until the owner decides otherwise. models.model_stats holds figures a

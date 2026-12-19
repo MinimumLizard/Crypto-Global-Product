@@ -6,9 +6,9 @@ import Chart from "@/components/Chart";
 import Locked from "@/components/Locked";
 import PreviewNote from "@/components/PreviewNote";
 import { barOption, dailyFrom, lineOption, overlayOption, sig, weekly, weeklyPoints } from "@/lib/charts";
-import { CRYPTO_ASSETS, price } from "@/lib/crypto-display";
+import { CRYPTO_ASSETS, assetByPair, price } from "@/lib/crypto-display";
 import { chartLines, networkLines } from "@/lib/data/charts";
-import { cryptoCycle, cryptoHistory, cryptoTrend } from "@/lib/data/crypto";
+import { correlationTable, cryptoBreadth, cryptoCycle, cryptoHistory, cryptoTrend, sectorIndices } from "@/lib/data/crypto";
 import type { Access, Viewer } from "@/lib/entitlements";
 import { NONE, date, int, num, pct, percent, ratio, tone } from "@/lib/format";
 import { cyclePaths, monthGrid, quarterGrid, seasonality } from "@/lib/overlays";
@@ -41,6 +41,13 @@ async function Readings({ day, rows }: { t?: T; day: string | null; rows: Readin
       </dl>
     </section>
   );
+}
+
+// The line every chart across the listed coins opens with: how many coins the latest figures rest on.
+async function Across({ viewer }: { viewer: Viewer }) {
+  const [t, b] = await Promise.all([getTranslations(), cryptoBreadth(viewer, { latest: true })]);
+  const l = b.access.allowed ? b.data?.[0] : undefined;
+  return l ? <p className="small muted">{t("charts.page.across", { n: int(l.coins), date: date(l.day) })}</p> : null;
 }
 
 function denied(...accesses: Access[]) {
@@ -443,6 +450,98 @@ export async function chartBody(slug: string, ctx: Ctx): Promise<React.ReactNode
             { logY, ...(slug === "puell-multiple" ? { refLines: [1] } : {}) },
           )} />
           <Readings t={t} day={day} rows={keys.map((k): Reading => [L(k), num(last(ln[k]), k === "difficulty" ? 0 : 2)])} />
+        </>
+      );
+    }
+
+    case "market-breadth": {
+      const b = await cryptoBreadth(viewer);
+      if (!b.access.allowed) return <Locked access={b.access} />;
+      const rows = b.data!;
+      if (!rows.length) return <p className="muted">{t("charts.page.noBreadth")}</p>;
+      const keys = ["above_50d", "above_200d", "up_30d", "ahead_btc_90d"] as const;
+      const counts = { above_50d: "n_50d", above_200d: "n_200d", up_30d: "n_up_30d", ahead_btc_90d: "n_ahead_btc_90d" } as const;
+      const l = rows.at(-1)!;
+      return (
+        <>
+          <PreviewNote access={b.access} />
+          <Across viewer={viewer} />
+          <Chart label={t("charts.items.market-breadth.title")} height={420} option={lineOption(
+            keys.map((k, i) => ({ name: t(`charts.page.breadthLines.${k}`), points: percentOf(weeklyPoints(rows, (r) => r[k])), dashed: i === 3 })),
+            t("charts.page.sharesAxis"), { percentY: true, min: 0, max: 100, refLines: [50] },
+          )} />
+          <Chart label={t("charts.page.avgCorr")} height={260} option={lineOption(
+            [{ name: t("charts.page.avgCorr"), points: weeklyPoints(rows, (r) => r.avg_corr_btc_90d) }], undefined, { min: -1, max: 1, zeroLine: true },
+          )} />
+          <Readings t={t} day={l.day} rows={[
+            ...keys.map((k): Reading => [t(`charts.page.breadthLines.${k}`),
+              l[k] == null ? NONE : t("charts.page.share", { value: percent(l[k]! * 100, 0), n: l[counts[k]] })]),
+            [t("charts.page.avgCorr"), num(l.avg_corr_btc_90d, 2)],
+          ]} />
+        </>
+      );
+    }
+
+    case "sector-indices": {
+      const idx = await sectorIndices(viewer);
+      if (!idx.access.allowed) return <Locked access={idx.access} />;
+      const bySector = new Map<string, typeof idx.data>();
+      for (const r of idx.data!) bySector.set(r.sector, [...(bySector.get(r.sector) ?? []), r]);
+      if (!bySector.size) return <p className="muted">{t("charts.page.noBreadth")}</p>;
+      const label = (s: string) => (s === "all" ? t("charts.page.sectorAll") : t(`crypto.sectors.${s}.name` as never));
+      const order = [...bySector.keys()].sort((a, b) => Number(b === "all") - Number(a === "all") || label(a).localeCompare(label(b)));
+      const latest = idx.data!.reduce((m, r) => (r.day > m ? r.day : m), "");
+      return (
+        <>
+          <PreviewNote access={idx.access} />
+          <Across viewer={viewer} />
+          <Chart label={t("charts.items.sector-indices.title")} height={460} option={lineOption(
+            order.map((s) => ({ name: label(s), points: weeklyPoints(bySector.get(s)!, (r) => r.level), dashed: s === "all" })),
+            t("charts.page.indexAxis"), { logY: true },
+          )} />
+          <Readings t={t} day={latest || null} rows={order.map((s): Reading => {
+            const rows = bySector.get(s)!;
+            const l = rows.at(-1)!;
+            return [`${label(s)} (${int(l.members)} ${t("charts.page.members")})`,
+              `${num(l.level, 1)} · ${t("charts.page.sinceStart", { date: date(rows[0].day) })}`];
+          })} />
+        </>
+      );
+    }
+
+    case "correlation-table": {
+      const ct = await correlationTable(viewer);
+      if (!ct.access.allowed) return <Locked access={ct.access} />;
+      const { day, cells } = ct.data!;
+      if (!day || !cells.length) return <p className="muted">{t("charts.page.noBreadth")}</p>;
+      const pairs: string[] = [];
+      for (const c of cells) for (const q of [c.pair_a, c.pair_b]) if (!pairs.includes(q)) pairs.push(q);
+      const value = new Map(cells.flatMap((c) => [[`${c.pair_a}|${c.pair_b}`, c.corr], [`${c.pair_b}|${c.pair_a}`, c.corr]] as const));
+      const short = (q: string) => assetByPair(q)?.label.replace("/USD", "") ?? q.toUpperCase();
+      return (
+        <>
+          <PreviewNote access={ct.access} />
+          <Across viewer={viewer} />
+          <p className="small muted">{t("charts.page.corrAsOf", { date: date(day) })}</p>
+          <div className="table-wrap">
+            <table className="heat corr">
+              <thead>
+                <tr><th />{pairs.map((q) => <th key={q} className="num">{short(q)}</th>)}</tr>
+              </thead>
+              <tbody>
+                {pairs.map((a) => (
+                  <tr key={a}>
+                    <th scope="row">{short(a)}</th>
+                    {pairs.map((b) => {
+                      const v = a === b ? 1 : value.get(`${a}|${b}`);
+                      return <td key={b} className="num" style={v == null ? undefined : { ["--corr" as string]: String(Math.max(0, Math.min(1, Math.abs(v)))) }}>
+                        {v == null ? "" : num(v, 2)}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       );
     }

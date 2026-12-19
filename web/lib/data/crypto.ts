@@ -321,3 +321,42 @@ export async function regulatorNews(viewer: Viewer, opts: { pair?: string; limit
       where: opts.pair ? "? = any(pairs)" : undefined, params: opts.pair ? [opts.pair] : [], orderBy: "day desc, guid", limit: opts.limit ?? 5,
     }));
 }
+
+export interface BreadthDay {
+  day: string;
+  coins: number;
+  above_50d: number | null;
+  n_50d: number;
+  above_200d: number | null;
+  n_200d: number;
+  up_30d: number | null;
+  n_up_30d: number;
+  ahead_btc_90d: number | null;
+  n_ahead_btc_90d: number;
+  avg_corr_btc_90d: number | null;
+}
+
+export interface SectorIndexDay { sector: string; day: string; level: number; members: number; ret_1d: number | null }
+export interface CorrelationCell { day: string; pair_a: string; pair_b: string; corr: number }
+
+/** Breadth across the listed coins, every day, or only the latest day (model crypto_breadth; a free visitor sees it a
+ * week late). */
+export async function cryptoBreadth(viewer: Viewer, opts: { latest?: boolean } = {}): Promise<Result<BreadthDay[]>> {
+  return withModel(viewer, "crypto_breadth", (g) => readOutput<BreadthDay>(g, "models.crypto_breadth_daily",
+    opts.latest ? { orderBy: "day desc", limit: 1 } : { orderBy: "day" }));
+}
+
+/** Every sector's equal-weighted index (and "all"), every day. */
+export async function sectorIndices(viewer: Viewer): Promise<Result<SectorIndexDay[]>> {
+  return withModel(viewer, "crypto_breadth", (g) =>
+    readOutput<SectorIndexDay>(g, "models.crypto_sector_index", { orderBy: "sector, day" }));
+}
+
+/** The latest Sunday's correlation table of the most traded listed coins. */
+export async function correlationTable(viewer: Viewer): Promise<Result<{ day: string | null; cells: CorrelationCell[] }>> {
+  return withModel(viewer, "crypto_breadth", async (g) => {
+    const day = await latestDay(g, "models.crypto_correlation", null);
+    if (!day) return { day: null, cells: [] };
+    return { day, cells: await readOutput<CorrelationCell>(g, "models.crypto_correlation", { where: "day = ?", params: [day] }) };
+  });
+}

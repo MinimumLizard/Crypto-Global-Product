@@ -166,6 +166,10 @@
     "btc_network": {
       "title": "The Bitcoin network: supply, issuance and mining",
       "summary": "Bitcoin's supply, daily issuance, inflation, stock-to-flow, difficulty, hash rate and the halving countdown, read from the Bitcoin network itself, with the Puell multiple."
+    },
+    "crypto_breadth": {
+      "title": "How widely the coins move together",
+      "summary": "Across every listed coin: the share above their long averages, up over a month and ahead of bitcoin; each sector as an equal-weighted index; and how closely the most traded coins move together."
     }
   },
   "errors": {
@@ -365,7 +369,14 @@
       "traded": "Traded, typical day",
       "events": "This week's events",
       "eventsIntro": "What happened to the listed coins over the seven days, from our own data.",
-      "seeMarkets": "See every listed coin"
+      "seeMarkets": "See every listed coin",
+      "breadth": "Across the market",
+      "breadthIntro": "How many of the listed coins took part this week.",
+      "breadthCoins": "Listed coins measured",
+      "breadthLocked": "Market breadth, sector indices and the correlation table are part of the Charts plan.",
+      "breadthAbove200": "Above their 200-day average",
+      "breadthAhead": "Ahead of bitcoin over 90 days",
+      "breadthCorr": "Average correlation with bitcoin"
     }
   },
   "crypto": {
@@ -574,6 +585,10 @@
         "title": "Against bitcoin",
         "intro": "Each coin measured against bitcoin: its price in bitcoin, and how closely the two move."
       },
+      "breadth": {
+        "title": "Across the market",
+        "intro": "Every listed coin at once: how many are rising, how each sector has done as a group, and how closely the coins move together."
+      },
       "network": {
         "title": "The Bitcoin network",
         "intro": "Supply, new issuance and mining power, read from the Bitcoin network itself."
@@ -653,7 +668,23 @@
       "sameDay": "{value} on the same day",
       "daysSinceHigh": "Days since the highest close",
       "show": "Show",
-      "weeklyNote": "{name}'s charts have one figure a week, at each Sunday's close; the most traded coins have one every day."
+      "weeklyNote": "{name}'s charts have one figure a week, at each Sunday's close; the most traded coins have one every day.",
+      "sharesAxis": "Share of coins",
+      "share": "{value} of {n} coins",
+      "indexAxis": "Index (100 at start)",
+      "sinceStart": "since its start on {date}",
+      "breadthLines": {
+        "above_50d": "Above 50-day average",
+        "above_200d": "Above 200-day average",
+        "up_30d": "Up over 30 days",
+        "ahead_btc_90d": "Ahead of bitcoin over 90 days"
+      },
+      "avgCorr": "Average correlation with bitcoin (90 days)",
+      "corrAsOf": "The 90 days to Sunday {date}.",
+      "sectorAll": "All listed coins",
+      "members": "coins today",
+      "noBreadth": "Not computed yet.",
+      "across": "Across {n} listed coins on {date}."
     },
     "lines": {
       "sma_350": "350-day average",
@@ -1065,6 +1096,27 @@
         "what": "How crypto compares with the dollar and gold.",
         "how": "Daily closes from a licensed vendor.",
         "read": "Needs a display licence."
+      },
+      "market-breadth": {
+        "title": "Market breadth",
+        "summary": "The share of listed coins above their 50- and 200-day averages, up over 30 days and ahead of bitcoin over 90 days.",
+        "what": "Whether a move is shared by most coins or carried by a few. A rising bitcoin with few coins above their averages is a narrow move; most coins above them is a broad one.",
+        "how": "Each day, among the coins listed that day: the share closing above their simple 50-day (200-day) average, the share above their close 30 days earlier, and the share whose 90-day change beats bitcoin's. A share needs at least 5 coins that can be measured.",
+        "read": "Breadth describes how many coins took part, not how far they moved. Bitstamp listed few coins in the early years, so the oldest readings rest on a handful of coins."
+      },
+      "sector-indices": {
+        "title": "Sector indices",
+        "summary": "Each sector's listed coins as one equal-weighted index from 100, and all listed coins together.",
+        "what": "How the typical coin in each sector has done, so that payments coins, platforms, memes and the rest can be compared.",
+        "how": "Each day's change is the plain average of the day's change of the sector's coins that were listed the day before. The index starts at 100 once 3 coins can be measured, and coins join and leave as the list changes.",
+        "read": "Equal weights mean a small coin counts as much as a large one, so the index shows the typical coin rather than the biggest. Sectors start on different days, so compare their changes over the same period rather than their levels."
+      },
+      "correlation-table": {
+        "title": "Correlation table",
+        "summary": "How closely each pair of the 20 most traded listed coins has moved together over the last 90 days, from −1 to 1.",
+        "what": "Which coins tend to move with each other. Values near 1 mean their daily moves have lined up closely; near 0, hardly at all.",
+        "how": "Every Sunday, the 20 listed coins that traded most on Bitstamp: for each pair, the Pearson correlation of daily log returns over the last 90 days, with at least 60 days on which both traded.",
+        "read": "Correlation measures whether moves line up, not how big they are, and it changes over time. Most coins have moved closely with bitcoin for most of their history."
       }
     }
   },
@@ -1552,7 +1604,9 @@
     "unranked": "Coins are listed in the order of the ten best-known coins until the daily ranking has been computed.",
     "coverage": "We cover every coin Bitstamp prices in US dollars: {listed} listed here, {thin} traded too thinly, {pegged} stablecoins and gold tokens. Bitstamp adds and removes coins over time; so do we, automatically.",
     "sectorBig": "The large figure in each box is the middle coin's change over 7 days. Choose a sector to list its coins.",
-    "marketCap": "Market cap"
+    "marketCap": "Market cap",
+    "sectorIndexLink": "Each sector as an index over time",
+    "breadthLink": "Market breadth"
   },
   "portfolio": {
     "title": "My coins",
