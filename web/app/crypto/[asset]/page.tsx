@@ -42,7 +42,9 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
   ]);
   const u = universeRow?.access.allowed ? universeRow.data : null;
   const listedCount = universeDay?.access.allowed ? Object.values(universeDay.data?.pairs ?? {}).filter((r) => r.eligible).length : 0;
-  const covered = asset.core || Boolean(u?.deep);
+  // The chart library covers a coin daily in deep coverage, and on Sundays once it has ever been listed (decision 0029).
+  const covered = asset.core || Boolean(u?.deep) || Boolean(u?.listed_since);
+  const weeklyOnly = !asset.core && !u?.deep && Boolean(u?.listed_since);
   const [history, cycle, trend] = await Promise.all([
     cryptoHistory(viewer, asset.pair),
     asset.cycle && covered ? cryptoCycle(viewer, asset.pair) : null,
@@ -366,8 +368,9 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
         </>
       )}
       {asset.quote === "USD" && asset.kind === "coin" && !covered && history.access.allowed && (
-        <p className="notice" style={{ marginTop: 32 }}>{t("coin.notDeep", { name, top: 25 })}</p>
+        <p className="notice" style={{ marginTop: 32 }}>{t("coin.notCovered", { name })}</p>
       )}
+      {weeklyOnly && <p className="small muted" style={{ marginTop: 32 }}>{t("coin.weeklyCharts", { name, top: 25 })}</p>}
       {covered && u?.deep_since && !asset.core && <p className="small muted" style={{ marginTop: 32 }}>{t("coin.deepSince", { date: date(u.deep_since) })}</p>}
       {libCharts.length > 0 && (
         <section style={{ marginTop: 40 }}>

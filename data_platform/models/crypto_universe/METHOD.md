@@ -44,13 +44,22 @@ recorded as the reason:
 (1 = the most traded); two coins with exactly the same figure are ordered by pair name. A coin that is not listed has
 no rank.
 
-**Deep coverage** (the chart library, models `crypto_charts` and `crypto_cycle`):
+**Listed since**: the first day the coin passed every rule. A coin that later fails a rule keeps this date: it marks
+the start of the chart library's weekly coverage (below), which never ends.
+
+**Deep coverage** (the chart library, models `crypto_charts` and `crypto_cycle`, with a figure for every day):
 
 - the ten core pairs (`core_pairs`) are always covered, from their first day;
 - any other coin is covered from the first month-end on which its liquidity rank was 25 or better (`deep_top_n`);
 - once covered, a coin stays covered, even if it later trades less or is delisted. Its history is never taken away.
 
+**Weekly coverage** (decision 0029): every other coin listed on or before a day is covered by the chart library too,
+with the figures for Sundays only (each a Monday-to-Sunday week's close). The figures are the same as daily coverage
+would give on those days; only the days in between are not stored, so the library fits the database's free plan.
+
 Every value for day D uses candles up to D only, so a day's row does not change when later days arrive (tested).
+When a coin enters either kind of coverage, its history appears at once, from its first close; each of those rows
+still uses only the closes up to its own day.
 
 ## Why these rules
 

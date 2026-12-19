@@ -303,6 +303,8 @@ dl.facts dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
 .button.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
 
 /* The weekly e-mail preview */
+.coin-choice { margin: var(--s4) 0; }
+.coin-choice select { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); max-width: 100%; }
 .tabs { display: flex; gap: var(--s2); flex-wrap: wrap; margin: var(--s4) 0; }
 .tabs a { padding: var(--s1) var(--s4); border-radius: 999px; border: 1px solid var(--border); text-decoration: none; color: var(--muted); }
 .tabs a[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: #ffffff; }

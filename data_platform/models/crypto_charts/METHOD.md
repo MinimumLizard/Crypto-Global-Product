@@ -6,7 +6,9 @@ Every value for a day uses closes up to that day only, so a value never changes 
 
 **Inputs.** Daily closes (the last trade of each UTC day) for each coin against the US dollar. **Which coins:** every
 coin in the chart library's deep coverage (`crypto_universe`): the ten core coins, and any coin that has ranked among
-the 25 most traded on a month-end. A coin once covered stays covered, with its whole history (decision 0028).
+the 25 most traded on a month-end, with a value for every day; and every other coin ever listed, with the values
+for Sundays only (decision 0029; the same values, fewer days stored). A coin once covered stays covered, with its
+whole history (decision 0028).
 
 ## Long averages
 

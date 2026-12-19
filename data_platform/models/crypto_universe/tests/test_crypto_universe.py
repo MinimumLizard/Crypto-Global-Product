@@ -50,6 +50,8 @@ def test_each_listing_rule_and_its_reason():
     rows = compute(closes)
     assert rows[("btcusd", day(28))]["reason"] == "short_history" and not rows[("btcusd", day(28))]["eligible"]
     assert rows[("btcusd", day(29))]["reason"] is None and rows[("btcusd", day(29))]["eligible"]
+    assert rows[("btcusd", day(28))]["listed_since"] is None and rows[("btcusd", day(59))]["listed_since"] == day(29)
+    assert rows[("pepeusd", day(59))]["listed_since"] is None
     assert rows[("pepeusd", day(59))]["reason"] == "thin"
     assert rows[("zzzusd", day(59))]["reason"] == "inactive"            # 15 active days of 30
     assert rows[("usdcusd", day(59))]["reason"] == "excluded_kind"

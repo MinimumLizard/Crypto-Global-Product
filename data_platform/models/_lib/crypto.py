@@ -140,3 +140,19 @@ def chosen_pairs(inputs, as_of: dt.date | None) -> list[str] | None:
     where, params = ("deep and day <= %s", (as_of,)) if as_of else ("deep", ())
     rows = inputs.rows("models.crypto_universe_daily", "distinct pair", where=where, params=params, order_by="pair")
     return [r["pair"] for r in rows]
+
+
+def weekly_pairs(inputs, as_of: dt.date | None, daily: list[str] | None) -> list[str]:
+    """The pairs a model covers with Sunday figures only, from its `weekly_pairs` parameter: "listed" means every coin
+    the coin universe has listed on or before as_of and that is not already covered daily. Listing, like deep
+    coverage, never ends, so these rows are never removed either (crypto_universe METHOD.md)."""
+    if inputs.params.get("weekly_pairs") != "listed":
+        return []
+    where, params = ("day = listed_since and day <= %s", (as_of,)) if as_of else ("day = listed_since", ())
+    rows = inputs.rows("models.crypto_universe_daily", "distinct pair", where=where, params=params, order_by="pair")
+    return [r["pair"] for r in rows if r["pair"] not in set(daily or [])]
+
+
+def sundays(s: pd.Series) -> pd.Series:
+    """Only the values dated on a Sunday (the close of a Monday-to-Sunday week)."""
+    return s[s.index.dayofweek == 6]

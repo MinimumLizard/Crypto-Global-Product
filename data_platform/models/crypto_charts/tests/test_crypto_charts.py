@@ -116,3 +116,27 @@ def test_the_model_runs_on_the_database(conn, store):
     run_models(conn, ["crypto_charts"])
     n = conn.execute("select count(distinct series) n from models.crypto_charts_series").fetchone()["n"]
     assert n == 18                                       # every line but the three against bitcoin
+
+
+def test_a_listed_coin_outside_deep_coverage_gets_sunday_figures_only():
+    from conftest import CryptoInputs, assert_point_in_time, model_parameters, synthetic_btc
+    import datetime as dt
+
+    btc = synthetic_btc(start=dt.date(2024, 1, 1))
+    alt = {d: v / 1000 for d, v in btc.items() if d >= dt.date(2025, 1, 1)}
+    deep, listed = {"btcusd": dt.date(2024, 1, 1)}, {"btcusd": dt.date(2024, 1, 31), "aaausd": dt.date(2025, 2, 1)}
+    p = model_parameters("crypto_charts")
+    out = cc.compute(CryptoInputs({"btcusd": btc, "aaausd": alt}, p, deep, listed), None)["models.crypto_charts_series"]
+    alt_days = {r["day"] for r in out if r["pair"] == "aaausd"}
+    btc_days = {r["day"] for r in out if r["pair"] == "btcusd"}
+    assert alt_days and all(d.weekday() == 6 for d in alt_days)          # Sundays only
+    assert any(d.weekday() != 6 for d in btc_days)                         # bitcoin: every day
+    # the same value on a Sunday whether the coin is covered daily or weekly: only the storage differs
+    daily = cc.compute(CryptoInputs({"btcusd": btc, "aaausd": alt}, p, {**deep, "aaausd": dt.date(2025, 1, 1)}, listed), None)
+    full = {(r["series"], r["day"]): r["value"] for r in daily["models.crypto_charts_series"] if r["pair"] == "aaausd"}
+    assert all(full[(r["series"], r["day"])] == r["value"] for r in out if r["pair"] == "aaausd")
+    # Once listed, a coin's rows never change. (On the day it is first listed, its whole history appears at once, from
+    # its first close: each of those rows still uses only the closes up to its own day.)
+    for cut in (dt.date(2025, 3, 2), dt.date(2025, 6, 29)):
+        assert_point_in_time(cc.compute, {"btcusd": btc, "aaausd": alt}, p, cut,
+                             {"models.crypto_charts_series": ["pair", "series", "day"]}, deep, listed)

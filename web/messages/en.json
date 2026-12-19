@@ -644,7 +644,9 @@
       "latestPath": "Latest cycle",
       "multiple": "Multiple of the starting close",
       "sameDay": "{value} on the same day",
-      "daysSinceHigh": "Days since the highest close"
+      "daysSinceHigh": "Days since the highest close",
+      "show": "Show",
+      "weeklyNote": "{name}'s charts have one figure a week, at each Sunday's close; the most traded coins have one every day."
     },
     "lines": {
       "sma_350": "350-day average",
@@ -1599,8 +1601,9 @@
     "listed": "Listed",
     "notListed": "Not listed: {reason}",
     "pegged": "Listed apart (a stablecoin or pegged token)",
-    "notDeep": "The chart library covers the most traded coins in full. {name} is not among them yet: it joins once it ranks in the top {top} at a month's end, and stays from then on.",
-    "deepSince": "In the chart library since {date}."
+    "deepSince": "In the chart library since {date}.",
+    "notCovered": "The chart library covers every coin once it has been listed. {name} has not been listed yet: it trades too little, too seldom or too recently on our price source.",
+    "weeklyCharts": "The chart library shows {name} with one figure a week (each Sunday's close). The coins that rank in the top {top} by trading at a month's end get a figure every day."
   },
   "wholeMarket": {
     "title": "The whole crypto market",

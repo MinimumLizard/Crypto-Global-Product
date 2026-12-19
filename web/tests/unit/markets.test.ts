@@ -10,7 +10,7 @@ const m = (pair: string, close: number, r1: number | null = 0.01, r7: number | n
 });
 const u = (pair: string, rank: number | null, reason: UniverseDay["reason"] = null, med = 1e6): UniverseDay => ({
   pair, day, close: 1, dollar_volume: med, med_dollar_volume_30d: med, active_days_30d: 30, history_days: 400,
-  eligible: rank !== null, reason, liquidity_rank: rank, deep: rank !== null && rank <= 2, deep_since: null,
+  eligible: rank !== null, reason, liquidity_rank: rank, deep: rank !== null && rank <= 2, deep_since: null, listed_since: null,
 });
 
 const latest = [

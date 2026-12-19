@@ -12,7 +12,9 @@ what happened, a handful of times, and not evidence that it will happen again. N
 ## Inputs
 
 Bitstamp's daily closes for every US-dollar pair in the chart library's deep coverage (`crypto_universe`: the ten core
-coins and any coin that has ranked among the 25 most traded on a month-end; decision 0028) (`crypto.ohlc_daily`; BTC/USD from 2011-09-14, ETH/USD
+coins and any coin that has ranked among the 25 most traded on a month-end; decision 0028), and on Sundays for every
+other coin ever listed (decision 0029: the daily lines and the cycle table on Sundays only; every crossing and every
+month in full) (`crypto.ohlc_daily`; BTC/USD from 2011-09-14, ETH/USD
 from 2017-08-16, the others later: see the crypto prices method). The close is the last trade of the UTC day. **The
 history starts where Bitstamp's does**, so the 2011 bitcoin high (June 2011) and anything before 2011-09-14 are not in
 it, and every other asset starts at its Bitstamp listing. The halvings are bitcoin events; for other assets the epochs

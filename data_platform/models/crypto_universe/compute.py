@@ -65,6 +65,8 @@ def compute(inputs, as_of):
     for pair in pairs:
         f = frames[pair]
         r = ranks[pair].reindex(f.index)
+        listed_days = f.index[f["reason"].isna().to_numpy()]
+        first_listed = listed_days[0] if len(listed_days) else None
         if pair in core:
             since = f.index[0]
         else:
@@ -83,5 +85,6 @@ def compute(inputs, as_of):
                 "eligible": eligible, "reason": None if eligible else row.reason,
                 "liquidity_rank": int(rank) if eligible else None,
                 "deep": deep, "deep_since": since.date() if deep else None,
+                "listed_since": first_listed.date() if first_listed is not None and day >= first_listed else None,
             })
     return {"models.crypto_universe_daily": rows}

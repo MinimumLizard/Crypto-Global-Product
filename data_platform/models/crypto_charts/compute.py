@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .._lib.crypto import chosen_pairs, closes, ema, sma
+from .._lib.crypto import chosen_pairs, closes, ema, sma, sundays, weekly_pairs
 
 
 def wilder_rsi(values: np.ndarray, n: int) -> np.ndarray:
@@ -154,7 +154,9 @@ def relations(s: pd.Series, btc: pd.Series, p: dict) -> dict[str, pd.Series]:
 
 def compute(inputs, as_of):
     p = inputs.params
-    series = closes(inputs, as_of, chosen_pairs(inputs, as_of))
+    daily = chosen_pairs(inputs, as_of)
+    weekly = weekly_pairs(inputs, as_of, daily)
+    series = closes(inputs, as_of, (daily or []) + weekly) if daily is not None else closes(inputs, as_of)
     btc = series.get(p["btc_pair"])
     if btc is None:          # bitcoin is always in deep coverage; read it anyway if a test covers other pairs only
         btc = closes(inputs, as_of, [p["btc_pair"]]).get(p["btc_pair"])
@@ -164,6 +166,8 @@ def compute(inputs, as_of):
         if btc is not None and pair != p["btc_pair"]:
             out.update(relations(s, btc, p))
         for name, values in out.items():
+            if pair in weekly:              # listed but not in deep coverage: Sunday figures only (METHOD.md)
+                values = sundays(values)
             for day, v in values.dropna().items():
                 if np.isfinite(v):
                     rows.append({"pair": pair, "series": name, "day": day.date(), "value": float(v)})

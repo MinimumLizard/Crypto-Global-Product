@@ -35,6 +35,7 @@ export interface UniverseDay {
   liquidity_rank: number | null;
   deep: boolean;
   deep_since: string | null;
+  listed_since: string | null;
 }
 
 export interface CycleDay {
@@ -158,12 +159,17 @@ export async function cryptoUniversePair(viewer: Viewer, pair: string): Promise<
   });
 }
 
-/** The coins the chart library covers (deep coverage). Coverage never ends, so each covered coin has exactly one row
- * on the day it began (deep_since); a coin delisted since is still covered. */
-export async function deepPairs(viewer: Viewer): Promise<Result<string[]>> {
+/** The coins the chart library covers: daily figures for deep coverage, Sunday figures for every other coin ever
+ * listed (decision 0029). Coverage never ends, so each coin has exactly one row on the day each began (deep_since,
+ * listed_since); a coin delisted since is still covered. */
+export async function chartedPairs(viewer: Viewer): Promise<Result<{ daily: string[]; weekly: string[] }>> {
   return withModel(viewer, "crypto_universe", async (g) => {
-    const rows = await readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "deep and day = deep_since", orderBy: "pair" });
-    return rows.map((r) => r.pair);
+    const [deep, listed] = await Promise.all([
+      readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "deep and day = deep_since", orderBy: "pair" }),
+      readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "day = listed_since", orderBy: "pair" }),
+    ]);
+    const daily = deep.map((r) => r.pair);
+    return { daily, weekly: listed.map((r) => r.pair).filter((p) => !daily.includes(p)) };
   });
 }
 
