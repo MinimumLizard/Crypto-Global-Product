@@ -1,0 +1,211 @@
+[
+ {
+  "name": "BTC/USD",
+  "url_symbol": "btcusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Bitcoin / U.S. dollar"
+ },
+ {
+  "name": "BTC/EUR",
+  "url_symbol": "btceur",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 EUR",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Bitcoin / Euro"
+ },
+ {
+  "name": "ETH/USD",
+  "url_symbol": "ethusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Ether / U.S. dollar"
+ },
+ {
+  "name": "ETH/BTC",
+  "url_symbol": "ethbtc",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 BTC",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Ether / Bitcoin"
+ },
+ {
+  "name": "XRP/USD",
+  "url_symbol": "xrpusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "XRP / U.S. dollar"
+ },
+ {
+  "name": "LTC/USD",
+  "url_symbol": "ltcusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Litecoin / U.S. dollar"
+ },
+ {
+  "name": "SOL/USD",
+  "url_symbol": "solusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Solana / U.S. dollar"
+ },
+ {
+  "name": "ADA/USD",
+  "url_symbol": "adausd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Cardano / U.S. dollar"
+ },
+ {
+  "name": "LINK/USD",
+  "url_symbol": "linkusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Chainlink / U.S. dollar"
+ },
+ {
+  "name": "DOGE/USD",
+  "url_symbol": "dogeusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Dogecoin / U.S. dollar"
+ },
+ {
+  "name": "AVAX/USD",
+  "url_symbol": "avaxusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Avalanche / U.S. dollar"
+ },
+ {
+  "name": "DOT/USD",
+  "url_symbol": "dotusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Polkadot / U.S. dollar"
+ },
+ {
+  "name": "PEPE/USD",
+  "url_symbol": "pepeusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Pepe / U.S. dollar"
+ },
+ {
+  "name": "1INCH/USD",
+  "url_symbol": "1inchusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "1inch / U.S. dollar"
+ },
+ {
+  "name": "USDC/USD",
+  "url_symbol": "usdcusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "USD Coin / U.S. dollar"
+ },
+ {
+  "name": "EUR/USD",
+  "url_symbol": "eurusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "Euro / U.S. dollar"
+ },
+ {
+  "name": "GBP/USD",
+  "url_symbol": "gbpusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "British Pound / U.S. dollar"
+ },
+ {
+  "name": "FTT/USD",
+  "url_symbol": "fttusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Disabled",
+  "instant_and_market_orders": "Disabled",
+  "description": "FTX Token / U.S. dollar"
+ },
+ {
+  "name": "ZZZ/USD",
+  "url_symbol": "zzzusd",
+  "base_decimals": 8,
+  "counter_decimals": 2,
+  "instant_order_counter_decimals": 2,
+  "minimum_order": "10 USD",
+  "trading": "Enabled",
+  "instant_and_market_orders": "Enabled",
+  "description": "A coin the register does not name / U.S. dollar"
+ }
+]
