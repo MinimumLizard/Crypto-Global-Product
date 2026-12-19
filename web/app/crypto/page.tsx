@@ -6,6 +6,7 @@ import Chart from "@/components/Chart";
 import CryptoNotice from "@/components/CryptoNotice";
 import Locked from "@/components/Locked";
 import CoinTable from "@/components/CoinTable";
+import { EventList, RegulatorList } from "@/components/EventList";
 import ModelFooter from "@/components/ModelFooter";
 import Movers from "@/components/Movers";
 import PreviewNote from "@/components/PreviewNote";
@@ -13,9 +14,11 @@ import Sparkline from "@/components/Sparkline";
 import Term from "@/components/Term";
 import { lineOption, weeklyPoints } from "@/lib/charts";
 import { SECTORS, bigDollars, coinName, dollars, price } from "@/lib/crypto-display";
-import { cryptoCycle, cryptoHistory, cryptoMarketCaps, cryptoOverview, cryptoPairCaps, cryptoUniverse } from "@/lib/data/crypto";
+import { cryptoCycle, cryptoEvents, cryptoHistory, cryptoMarketCaps, cryptoOverview, cryptoPairCaps, cryptoUniverse, regulatorNews } from "@/lib/data/crypto";
 import { NONE, date, pct, percent, tone } from "@/lib/format";
 import { board, breadth, fromPeg, sectors } from "@/lib/markets";
+import { FEED_KINDS } from "@/lib/events";
+import { addDays } from "@/lib/time";
 import { getViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +37,11 @@ export default async function CryptoPage({ searchParams }: { searchParams: Promi
     cryptoMarketCaps(viewer, { limit: 0 }),
     cryptoHistory(viewer, "btcusd"),
     cryptoCycle(viewer, "btcusd"),
+  ]);
+  const latestDay = overview.data?.day ?? null;
+  const [events, releases] = await Promise.all([
+    cryptoEvents(viewer, { since: latestDay ? addDays(latestDay, -14) : undefined, kinds: FEED_KINDS, limit: 25 }),
+    regulatorNews(viewer, { limit: 5 }),
   ]);
   // The universe is free like the prices; if it has not been computed yet, the board falls back to the core order.
   const markets = board(overview.data?.latest ?? [], universe.access.allowed ? universe.data?.pairs ?? null : null);
@@ -209,7 +217,22 @@ export default async function CryptoPage({ searchParams }: { searchParams: Promi
         </>
       )}
 
-      <ModelFooter models={["crypto_market", "crypto_universe", "crypto_marketcap", "crypto_cycle"]} shownAbove={["crypto_risk"]} />
+      {events.access.allowed && (
+        <section style={{ marginTop: 40 }}>
+          <div className="section-head"><h2>{t("events.latestTitle")}</h2></div>
+          <p className="section-sub">{t("events.latestIntro")}</p>
+          <EventList events={events.data ?? []} />
+          {releases.access.allowed && (
+            <>
+              <h3>{t("events.regulatorsTitle")}</h3>
+              <p className="small muted">{t("events.regulatorsIntro")}</p>
+              <RegulatorList news={releases.data ?? []} />
+            </>
+          )}
+        </section>
+      )}
+
+      <ModelFooter models={["crypto_market", "crypto_universe", "crypto_marketcap", "crypto_cycle", "crypto_events"]} shownAbove={["crypto_risk"]} />
     </>
   );
 }

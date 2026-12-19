@@ -184,6 +184,28 @@ alternative_me_fng:
     attribution: "Source: alternative.me Crypto Fear & Greed Index"
   datasets: []
 
+us_regulators:
+  name: US Securities and Exchange Commission press releases (RSS)
+  homepage: https://www.sec.gov/about/secrss.shtml
+  enabled: true
+  rights:
+    status: allowed
+    evidence: >-
+      SEC privacy page: information on sec.gov "is considered public information and may be copied or further
+      distributed by users of the web site without the SEC's permission"; it asks for "appropriate citation to the SEC
+      as the source". Automated access: "no more than 10 requests per second"; the SEC "does not allow 'unclassified'
+      bots", so the collector makes one request a run with the platform's honest User-Agent. The CFTC's releases are
+      public domain too ("Government information at the CFTC website is in the public domain", cftc.gov/webpolicy),
+      but its RSS feeds have been "temporarily disabled" since October 2026.
+    url: https://www.sec.gov/privacy
+    checked: 2026-12-19
+    attribution: "Source: U.S. Securities and Exchange Commission"
+  datasets: [crypto.regulator_release]
+  notes: >-
+    Feeds the coin event feed (model crypto_events, decision 0029): releases that mention crypto-assets, tagged with
+    the coins they name. If the SEC refuses the requests (it may ask automated clients to declare a contact), the run
+    fails with its answer; the owners then decide what contact to declare.
+
 # --- Researched 2026-11-01 for the chart library (docs/charts.md) ------------------------------------------------
 
 mempool_space:

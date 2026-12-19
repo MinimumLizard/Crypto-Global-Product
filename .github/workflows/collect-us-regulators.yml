@@ -1,0 +1,25 @@
+# Three times a day: the US Securities and Exchange Commission's press releases (one request a run), for the coin event
+# feed (model crypto_events, decision 0029). The SEC's information may be copied and redistributed with a citation.
+name: "Collect: US regulators' releases"
+
+on:
+  schedule:
+    - cron: "40 1 * * *"
+    - cron: "40 9 * * *"
+    - cron: "40 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-us-regulators
+  cancel-in-progress: false
+
+jobs:
+  run:
+    uses: ./.github/workflows/_run.yml
+    with:
+      command: data_platform.jobs.collect us_regulators
+      timeout: 10
+    secrets: inherit

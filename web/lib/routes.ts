@@ -8,6 +8,7 @@ export const MODEL_ROUTES: Record<ModelName, { api: string[]; pages: string[] }>
   crypto_market: { api: ["/api/v1/crypto/market"], pages: ["/", "/crypto"] },
   crypto_marketcap: { api: ["/api/v1/crypto/market-caps"], pages: ["/crypto", "/crypto/whole-market"] },
   crypto_universe: { api: ["/api/v1/crypto/universe"], pages: ["/crypto", "/crypto?sector=platforms", "/crypto/sol"] },
+  crypto_events: { api: ["/api/v1/crypto/events", "/api/v1/crypto/events?asset=sol"], pages: ["/crypto", "/crypto/sol"] },
   crypto_cycle: { api: ["/api/v1/crypto/cycle"], pages: ["/", "/crypto", "/crypto/btc", "/charts/long-averages"] },
   crypto_trend_bands: { api: ["/api/v1/crypto/trend-bands"], pages: ["/crypto/btc", "/charts/trend-bands"] },
   crypto_charts: { api: ["/api/v1/crypto/charts"], pages: ["/charts/multiplier-bands"] },

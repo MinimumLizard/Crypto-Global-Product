@@ -281,3 +281,43 @@ export async function cryptoPairCaps(viewer: Viewer): Promise<Result<Record<stri
     return Object.fromEntries(rows.map((r) => [r.pair!, r]));
   });
 }
+
+export type EventKind = "first_close" | "listed" | "unlisted" | "deep_coverage" | "record_close" | "big_rise" | "big_fall"
+  | "drawdown_50" | "drawdown_75" | "exchange_added" | "exchange_removed" | "halving";
+
+export interface CoinEvent {
+  pair: string;
+  day: string;
+  kind: EventKind;
+  value: number | null;
+  detail: string | null;
+}
+
+export interface RegulatorNews {
+  agency: string;
+  guid: string;
+  day: string;
+  title: string;
+  link: string;
+  pairs: string[];
+}
+
+/** Coin events, newest first: one coin's (pair), or every coin's of the given kinds since a day. */
+export async function cryptoEvents(viewer: Viewer, opts: { pair?: string; since?: string; kinds?: EventKind[]; limit?: number } = {}): Promise<Result<CoinEvent[]>> {
+  return withModel(viewer, "crypto_events", (g) => {
+    const where: string[] = [];
+    const params: unknown[] = [];
+    if (opts.pair) { where.push("pair = ?"); params.push(opts.pair); }
+    if (opts.since) { where.push("day >= ?"); params.push(opts.since); }
+    if (opts.kinds?.length) { where.push("kind = any(?)"); params.push(opts.kinds); }
+    return readOutput<CoinEvent>(g, "models.crypto_events", { where: where.join(" and ") || undefined, params, orderBy: "day desc, pair, kind", limit: opts.limit ?? 20 });
+  });
+}
+
+/** US regulators' releases about crypto-assets, newest first: those naming one coin (pair), or all. */
+export async function regulatorNews(viewer: Viewer, opts: { pair?: string; limit?: number } = {}): Promise<Result<RegulatorNews[]>> {
+  return withModel(viewer, "crypto_events", (g) =>
+    readOutput<RegulatorNews>(g, "models.crypto_regulator_news", {
+      where: opts.pair ? "? = any(pairs)" : undefined, params: opts.pair ? [opts.pair] : [], orderBy: "day desc, guid", limit: opts.limit ?? 5,
+    }));
+}

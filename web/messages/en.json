@@ -147,6 +147,10 @@
       "title": "The whole market by size",
       "summary": "The 1,000 largest crypto-assets by market capitalisation each day, with each coin's share of the total, its sector, and the sizes of bitcoin, stablecoins and every sector."
     },
+    "crypto_events": {
+      "title": "What happened to each coin",
+      "summary": "A dated list of each coin's events from our own data (listings, record closes, unusually large moves, deep falls) and the US Securities and Exchange Commission's releases about crypto-assets."
+    },
     "crypto_cycle": {
       "title": "Crypto cycles and long averages",
       "summary": "Long moving averages, the Pi cycle lines and the days they crossed, the bitcoin halvings, each cycle's peak and low, and monthly returns."
@@ -358,7 +362,10 @@
       "network": "The Bitcoin network",
       "networkIntro": "Read from the Bitcoin network itself, on the last complete day.",
       "networkLocked": "Bitcoin's supply, issuance, mining and the halving countdown are part of the Charts plan.",
-      "traded": "Traded, typical day"
+      "traded": "Traded, typical day",
+      "events": "This week's events",
+      "eventsIntro": "What happened to the listed coins over the seven days, from our own data.",
+      "seeMarkets": "See every listed coin"
     }
   },
   "crypto": {
@@ -1635,5 +1642,37 @@
     "attribution": "Data provided by CoinMarketCap.com: prices are averages across exchanges, taken shortly after 00:00 UTC, so they differ a little from the Bitstamp closes on the rest of this site.",
     "link": "The whole market by size",
     "line": "The whole market: {cap} across the {n, number} largest coins, {btc} of it bitcoin."
+  },
+  "events": {
+    "title": "What happened",
+    "latestTitle": "Latest events",
+    "latestIntro": "The past two weeks across the listed coins, from our own data: new highs after a quiet spell, unusually large one-day moves, deep falls, and coins joining or leaving the list.",
+    "coinIntro": "{name}'s events from our own data, newest first. Each describes what happened; none says what comes next.",
+    "regulatorsTitle": "From US regulators",
+    "regulatorsIntro": "Press releases from the US Securities and Exchange Commission that mention crypto-assets.",
+    "coinRegulatorsIntro": "Press releases from the US Securities and Exchange Commission that name {name}.",
+    "none": "No events in this period.",
+    "noReleases": "No releases yet.",
+    "releasesSource": "Source: U.S. Securities and Exchange Commission. Titles are the SEC's own; links open sec.gov.",
+    "agency": {
+      "sec": "SEC",
+      "cftc": "CFTC"
+    },
+    "kinds": {
+      "first_close": "price history on our source starts at {value}.",
+      "listed": "began trading enough to be listed beside the other coins.",
+      "unlisted": "is no longer listed beside the other coins. Why: {reason}.",
+      "deep_coverage": "the chart library began covering it every day.",
+      "record_close": "closed at a new high of {value}, the first in at least 30 days.",
+      "big_rise": "rose {value} in a day, an unusually large move for this coin.",
+      "big_fall": "fell {value} in a day, an unusually large move for this coin.",
+      "drawdown_50": "closed {value} below its highest close: less than half of it.",
+      "drawdown_75": "closed {value} below its highest close: less than a quarter of it.",
+      "exchange_added": "Bitstamp began trading it in US dollars.",
+      "exchange_removed": "Bitstamp stopped listing it in US dollars.",
+      "exchange_off": "Bitstamp switched off trading in it.",
+      "halving": "the reward for each new block halved (halving {value}).",
+      "unlistedPlain": "is no longer listed beside the other coins."
+    }
   }
 }

@@ -66,6 +66,13 @@ def seed(conn) -> dict:
     put("crypto_universe", "models.crypto_universe_daily", [
         universe(pair, d, rank, med, deep) for d in (OLD, NEW)
         for pair, rank, med, deep in (("btcusd", 1, 9.0e8, True), ("ethusd", 2, 3.0e8, True), ("solusd", 3, 81234567.0, False))])
+    # Coin events (free): SOL's record close on the newest day is the marker; a regulator's release names SOL.
+    put("crypto_events", "models.crypto_events", [
+        {"pair": "solusd", "day": NEW, "kind": "record_close", "value": 168787.87, "detail": None},
+        {"pair": "btcusd", "day": OLD, "kind": "big_rise", "value": 0.0912, "detail": None}])
+    put("crypto_events", "models.crypto_regulator_news", [
+        {"agency": "sec", "guid": "2026-999", "day": NEW, "title": "Release about Solana", "link": "https://www.sec.gov/newsroom/press-releases/2026-999",
+         "pairs": ["solusd"]}])
     # The whole market by size (free, from CoinMarketCap): the day's total is the marker.
     put("crypto_marketcap", "models.crypto_market_totals", [
         {"day": d, "coins": 1000, "total_market_cap": cap, "total_volume_24h": 1.0e11, "btc_share": 0.58,
@@ -122,6 +129,7 @@ def seed(conn) -> dict:
         "models": {
             "crypto_market": {"new": {"api": ["77777.31"], "page": ["$77,777.31"]}, "old": {"api": [], "page": []}},
             "crypto_universe": {"new": {"api": ["81234567"], "page": ["$81.2M"]}, "old": {"api": [], "page": []}},
+            "crypto_events": {"new": {"api": ["168787.87"], "page": ["$168,787.87"]}, "old": {"api": [], "page": []}},
             "crypto_marketcap": {"new": {"api": ["3210987654321"], "page": ["$3.21T"]}, "old": {"api": [], "page": []}},
             "crypto_cycle": {"new": {"api": ["55555.17", "63636.11"], "page": ["$55,555.17"]},
                              "mid": {"api": ["44444.13", "62626.11"], "page": ["$44,444.13"]},
@@ -143,6 +151,7 @@ def seed(conn) -> dict:
         "email": {"crypto_market": ["$77,777.31"],
                   "crypto_universe": ["$81.2M"],
                   "crypto_marketcap": ["$3.21T"],
+                  "crypto_events": ["$168,787.87"],
                   "crypto_cycle": ["$55,555.17", "$44,444.13", "$33,333.19"],
                   "crypto_trend_bands": ["$123,456.78", "$98,765.43"],
                   "crypto_charts": ["$45,454.21", "$43,434.19"],

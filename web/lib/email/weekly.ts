@@ -7,7 +7,9 @@ import { getTranslations } from "next-intl/server";
 
 import { SITE_WIDE_DISCLAIMERS } from "@/components/Disclaimer";
 import { bigDollars, coinName, dollars, price } from "../crypto-display";
-import { cryptoCycle, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
+import { cryptoCycle, cryptoEvents, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
+import { FEED_KINDS, eventName, eventText } from "../events";
+import { addDays } from "../time";
 import { board } from "../markets";
 import { chartLatest, networkLatest } from "../data/charts";
 import type { Viewer } from "../entitlements";
@@ -51,6 +53,17 @@ async function cryptoSections(t: T, viewer: Viewer, links: Links): Promise<{ day
     },
     empty: t("email.noData"),
   }];
+  // The week's events across the listed coins (free, our own data): the twelve newest.
+  const events = await cryptoEvents(viewer, { since: addDays(day, -6), kinds: FEED_KINDS, limit: 12 });
+  if (events.access.allowed && !events.access.maxDate) {
+    sections.push({
+      title: t("email.crypto.events"),
+      intro: t("email.crypto.eventsIntro"),
+      lines: (events.data ?? []).map((e) => ({ label: `${date(e.day)} · ${eventName(e)}`, value: eventText(t as never, e) })),
+      empty: t("events.none"),
+      link: { label: t("email.crypto.seeMarkets"), href: `${links.site}/crypto` },
+    });
+  }
 
   // Plus and Pro: a subscriber below the tier gets the invitation, never the figures (and not a delayed free preview
   // either: an e-mail dated this week should not carry last week's numbers as if they were this week's).

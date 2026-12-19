@@ -1,0 +1,47 @@
+name: crypto_events
+market: crypto
+title_key: models.crypto_events.title
+summary_key: models.crypto_events.summary
+disclaimer_key: crypto_risk
+requires_datasets:
+  - crypto.ohlc_daily
+  - crypto.pair_listing
+  - crypto.regulator_release
+outputs:
+  - models.crypto_events
+  - models.crypto_regulator_news
+versions:
+  - method_version: "1.0.0"
+    status: current
+    requires_models: { crypto_universe: "1.0.0" }
+    parameters:
+      quote: usd
+      record_gap_days: 30          # a new highest close counts as an event after 30 days without one ...
+      record_min_history: 90       # ... once the coin has 90 days of closes
+      move_window: 90              # a day's move is large when it is at least 4 typical days (standard deviations
+      move_sigmas: 4               # of the previous 90 daily log returns, 60 at least) ...
+      move_min_obs: 60
+      move_floor: 0.10             # ... and at least 10% either way
+      drawdowns: [0.5, 0.75]       # the first close at least 50% (75%) below the highest close to date
+      # A release is about crypto-assets if it uses one of these words or phrases (case ignored, whole words) ...
+      market_terms: [crypto, crypto-asset, crypto-assets, cryptocurrency, cryptocurrencies, digital asset,
+                     digital assets, stablecoin, stablecoins, blockchain, bitcoin, ether, ethereum, token, tokens]
+      # ... and names a coin if it uses one of that coin's names (case kept, whole words). Only names that cannot be
+      # mistaken for ordinary words are listed.
+      coin_terms:
+        btcusd: [Bitcoin, BTC]
+        ethusd: [Ether, Ethereum, ETH]
+        xrpusd: [XRP, Ripple]
+        solusd: [Solana]
+        adausd: [Cardano]
+        dogeusd: [Dogecoin]
+        ltcusd: [Litecoin]
+        linkusd: [Chainlink]
+        dotusd: [Polkadot]
+        usdtusd: [Tether, USDT]
+        usdcusd: [USDC, USD Coin]
+        bnbusd: [Binance Coin, BNB]
+        xlmusd: [Stellar Lumens, XLM]
+        xmrusd: [Monero]
+        zecusd: [Zcash]
+        trxusd: [TRON]
