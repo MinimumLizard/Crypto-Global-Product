@@ -109,3 +109,34 @@ def last_on_or_before(s: pd.Series, day: pd.Timestamp) -> float | None:
 def epoch_of(day: dt.date) -> int:
     """0 before the first halving; k from halving k (inclusive) to halving k + 1."""
     return sum(1 for h in HALVINGS.values() if h <= day)
+
+
+def candles(inputs, as_of: dt.date | None, pairs: list[str] | None = None) -> dict[str, pd.DataFrame]:
+    """{pair: DataFrame of close and volume}, indexed by every calendar day from the pair's first candle to its last.
+    A day without a candle is NaN in both columns, never filled in."""
+    where, params = day_filter(as_of)
+    if pairs:
+        where = " and ".join(filter(None, [where, "pair = any(%s)"]))
+        params = (*params, list(pairs))
+    out: dict[str, list] = {}
+    for r in inputs.rows("crypto.ohlc_daily", "pair, day, close, volume", where=where, params=params,
+                         order_by="pair, day"):
+        out.setdefault(r["pair"], []).append((r["day"], r["close"], r["volume"]))
+    frames = {}
+    for pair, rows in out.items():
+        frame = pd.DataFrame({"close": [c for _, c, _ in rows], "volume": [v for _, _, v in rows]},
+                             index=pd.DatetimeIndex([d for d, _, _ in rows]), dtype=float)
+        frames[pair] = frame.asfreq("D")
+    return frames
+
+
+def chosen_pairs(inputs, as_of: dt.date | None) -> list[str] | None:
+    """The pairs a model covers, from its `pairs` parameter: a list of pairs as written, or "deep": every pair the
+    coin universe (crypto_universe) has put in deep coverage on or before as_of. Deep coverage only ever grows, so a
+    pair once covered keeps every row it has (METHOD.md of crypto_universe)."""
+    wanted = inputs.params.get("pairs")
+    if wanted != "deep":
+        return wanted
+    where, params = ("deep and day <= %s", (as_of,)) if as_of else ("deep", ())
+    rows = inputs.rows("models.crypto_universe_daily", "distinct pair", where=where, params=params, order_by="pair")
+    return [r["pair"] for r in rows]

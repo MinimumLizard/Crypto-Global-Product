@@ -67,16 +67,24 @@ def run_models(conn, names, parameters: dict | None = None):
 
 class CryptoInputs:
     """Stands in for the framework's Inputs for the crypto models: serves crypto.ohlc_daily rows from memory,
-    honouring the two filters those models use (day <= as_of, pair = any(pairs))."""
+    honouring the two filters those models use (day <= as_of, pair = any(pairs)).
 
-    def __init__(self, closes: dict[str, dict], params: dict | None = None):
-        self.closes = closes                       # {pair: {date: close}}
+    closes: {pair: {date: close}} or {pair: {date: (close, volume)}} (volume 1.0 when not given).
+    deep:   {pair: first deep day}: served as models.crypto_universe_daily for models whose pairs are "deep"
+            (default: every pair in `closes`, from its first day)."""
+
+    def __init__(self, closes: dict[str, dict], params: dict | None = None, deep: dict | None = None):
+        self.closes = closes
         self.params = dict(params or {})
+        self.deep = deep
 
     def rows(self, dataset, columns="*", where="", params=(), order_by="", group_by=""):
-        assert dataset == "crypto.ohlc_daily", dataset
         args = list(params)
         as_of = args.pop(0) if "day <= %s" in where else None
+        if dataset == "models.crypto_universe_daily":
+            deep = self.deep if self.deep is not None else {p: min(c) for p, c in self.closes.items() if c}
+            return [{"pair": pair} for pair, since in sorted(deep.items()) if as_of is None or since <= as_of]
+        assert dataset == "crypto.ohlc_daily", dataset
         pairs = args.pop(0) if "pair = any(%s)" in where else None
         out = []
         for pair in sorted(self.closes):
@@ -84,7 +92,9 @@ class CryptoInputs:
                 continue
             for day in sorted(self.closes[pair]):
                 if as_of is None or day <= as_of:
-                    out.append({"pair": pair, "day": day, "close": self.closes[pair][day]})
+                    v = self.closes[pair][day]
+                    close, volume = v if isinstance(v, tuple) else (v, 1.0)
+                    out.append({"pair": pair, "day": day, "close": close, "volume": volume})
         return out
 
 
@@ -107,13 +117,14 @@ def model_parameters(name: str) -> dict:
     return dict(load_manifest(name).current.parameters)
 
 
-def assert_point_in_time(compute, closes: dict, params: dict, cut: dt.date, tables: dict[str, list[str]]):
+def assert_point_in_time(compute, closes: dict, params: dict, cut: dt.date, tables: dict[str, list[str]],
+                         deep: dict | None = None):
     """A row for day D must not change when later days arrive: compute on the closes up to `cut` and on all of them,
     and require every row up to `cut` to be identical (and present in both). tables: {table: its key columns}."""
     import math
 
-    before = compute(CryptoInputs(closes, params), cut)
-    after = compute(CryptoInputs(closes, params), None)
+    before = compute(CryptoInputs(closes, params, deep), cut)
+    after = compute(CryptoInputs(closes, params, deep), None)
 
     def same(a, b):
         if isinstance(a, float) and isinstance(b, float):

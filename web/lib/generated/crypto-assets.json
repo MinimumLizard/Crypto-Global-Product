@@ -1,0 +1,1004 @@
+{
+  "assets": {
+    "1inch": {
+      "kind": "coin",
+      "name": "1inch",
+      "sector": "defi"
+    },
+    "a": {
+      "kind": "coin",
+      "name": "Vaulta",
+      "sector": "platforms"
+    },
+    "aave": {
+      "kind": "coin",
+      "name": "Aave",
+      "sector": "defi"
+    },
+    "ada": {
+      "kind": "coin",
+      "name": "Cardano",
+      "sector": "platforms"
+    },
+    "aero": {
+      "kind": "coin",
+      "name": "Aerodrome Finance",
+      "sector": "defi"
+    },
+    "agix": {
+      "kind": "coin",
+      "name": "SingularityNET",
+      "sector": "ai"
+    },
+    "ai16z": {
+      "kind": "coin",
+      "name": "ai16z",
+      "sector": "ai"
+    },
+    "akt": {
+      "kind": "coin",
+      "name": "Akash Network",
+      "sector": "infrastructure"
+    },
+    "algo": {
+      "kind": "coin",
+      "name": "Algorand",
+      "sector": "platforms"
+    },
+    "ankr": {
+      "kind": "coin",
+      "name": "Ankr",
+      "sector": "infrastructure"
+    },
+    "ape": {
+      "kind": "coin",
+      "name": "ApeCoin",
+      "sector": "gaming"
+    },
+    "api3": {
+      "kind": "coin",
+      "name": "API3",
+      "sector": "infrastructure"
+    },
+    "apt": {
+      "kind": "coin",
+      "name": "Aptos",
+      "sector": "platforms"
+    },
+    "ar": {
+      "kind": "coin",
+      "name": "Arweave",
+      "sector": "infrastructure"
+    },
+    "arb": {
+      "kind": "coin",
+      "name": "Arbitrum",
+      "sector": "scaling"
+    },
+    "atom": {
+      "kind": "coin",
+      "name": "Cosmos",
+      "sector": "platforms"
+    },
+    "audio": {
+      "kind": "coin",
+      "name": "Audius",
+      "sector": "infrastructure"
+    },
+    "avax": {
+      "kind": "coin",
+      "name": "Avalanche",
+      "sector": "platforms"
+    },
+    "axl": {
+      "kind": "coin",
+      "name": "Axelar",
+      "sector": "infrastructure"
+    },
+    "axs": {
+      "kind": "coin",
+      "name": "Axie Infinity",
+      "sector": "gaming"
+    },
+    "bal": {
+      "kind": "coin",
+      "name": "Balancer",
+      "sector": "defi"
+    },
+    "band": {
+      "kind": "coin",
+      "name": "Band Protocol",
+      "sector": "infrastructure"
+    },
+    "bat": {
+      "kind": "coin",
+      "name": "Basic Attention Token",
+      "sector": "infrastructure"
+    },
+    "bch": {
+      "kind": "coin",
+      "name": "Bitcoin Cash",
+      "sector": "payments"
+    },
+    "beam": {
+      "kind": "coin",
+      "name": "Beam",
+      "sector": "gaming"
+    },
+    "bera": {
+      "kind": "coin",
+      "name": "Berachain",
+      "sector": "platforms"
+    },
+    "blast": {
+      "kind": "coin",
+      "name": "Blast",
+      "sector": "scaling"
+    },
+    "blur": {
+      "kind": "coin",
+      "name": "Blur",
+      "sector": "gaming"
+    },
+    "bnb": {
+      "kind": "coin",
+      "name": "BNB",
+      "sector": "exchange"
+    },
+    "bonk": {
+      "kind": "coin",
+      "name": "Bonk",
+      "sector": "meme"
+    },
+    "brett": {
+      "kind": "coin",
+      "name": "Brett",
+      "sector": "meme"
+    },
+    "bsv": {
+      "kind": "coin",
+      "name": "Bitcoin SV",
+      "sector": "payments"
+    },
+    "btc": {
+      "kind": "coin",
+      "name": "Bitcoin",
+      "sector": "payments"
+    },
+    "cake": {
+      "kind": "coin",
+      "name": "PancakeSwap",
+      "sector": "defi"
+    },
+    "celo": {
+      "kind": "coin",
+      "name": "Celo",
+      "sector": "platforms"
+    },
+    "chf": {
+      "kind": "fiat",
+      "name": "Swiss franc",
+      "sector": "other"
+    },
+    "chz": {
+      "kind": "coin",
+      "name": "Chiliz",
+      "sector": "gaming"
+    },
+    "comp": {
+      "kind": "coin",
+      "name": "Compound",
+      "sector": "defi"
+    },
+    "coti": {
+      "kind": "coin",
+      "name": "COTI",
+      "sector": "infrastructure"
+    },
+    "cow": {
+      "kind": "coin",
+      "name": "CoW Protocol",
+      "sector": "defi"
+    },
+    "cro": {
+      "kind": "coin",
+      "name": "Cronos",
+      "sector": "exchange"
+    },
+    "crv": {
+      "kind": "coin",
+      "name": "Curve DAO",
+      "sector": "defi"
+    },
+    "cspr": {
+      "kind": "coin",
+      "name": "Casper",
+      "sector": "platforms"
+    },
+    "ctsi": {
+      "kind": "coin",
+      "name": "Cartesi",
+      "sector": "infrastructure"
+    },
+    "cvx": {
+      "kind": "coin",
+      "name": "Convex Finance",
+      "sector": "defi"
+    },
+    "dai": {
+      "kind": "stablecoin",
+      "name": "Dai",
+      "sector": "stablecoins"
+    },
+    "dash": {
+      "kind": "coin",
+      "name": "Dash",
+      "sector": "privacy"
+    },
+    "doge": {
+      "kind": "coin",
+      "name": "Dogecoin",
+      "sector": "meme"
+    },
+    "dot": {
+      "kind": "coin",
+      "name": "Polkadot",
+      "sector": "platforms"
+    },
+    "dydx": {
+      "kind": "coin",
+      "name": "dYdX",
+      "sector": "defi"
+    },
+    "egld": {
+      "kind": "coin",
+      "name": "MultiversX",
+      "sector": "platforms"
+    },
+    "eigen": {
+      "kind": "coin",
+      "name": "EigenLayer",
+      "sector": "defi"
+    },
+    "ena": {
+      "kind": "coin",
+      "name": "Ethena",
+      "sector": "defi"
+    },
+    "enj": {
+      "kind": "coin",
+      "name": "Enjin Coin",
+      "sector": "gaming"
+    },
+    "ens": {
+      "kind": "coin",
+      "name": "Ethereum Name Service",
+      "sector": "infrastructure"
+    },
+    "eos": {
+      "kind": "coin",
+      "name": "EOS",
+      "sector": "platforms"
+    },
+    "etc": {
+      "kind": "coin",
+      "name": "Ethereum Classic",
+      "sector": "platforms"
+    },
+    "eth": {
+      "kind": "coin",
+      "name": "Ether",
+      "sector": "platforms"
+    },
+    "ethfi": {
+      "kind": "coin",
+      "name": "ether.fi",
+      "sector": "defi"
+    },
+    "eur": {
+      "kind": "fiat",
+      "name": "Euro",
+      "sector": "other"
+    },
+    "eurc": {
+      "kind": "stablecoin",
+      "name": "Euro Coin",
+      "sector": "stablecoins"
+    },
+    "eurcv": {
+      "kind": "stablecoin",
+      "name": "EUR CoinVertible",
+      "sector": "stablecoins"
+    },
+    "eurt": {
+      "kind": "stablecoin",
+      "name": "Tether Euro",
+      "sector": "stablecoins"
+    },
+    "fartcoin": {
+      "kind": "coin",
+      "name": "Fartcoin",
+      "sector": "meme"
+    },
+    "fdusd": {
+      "kind": "stablecoin",
+      "name": "First Digital USD",
+      "sector": "stablecoins"
+    },
+    "fet": {
+      "kind": "coin",
+      "name": "Artificial Superintelligence Alliance",
+      "sector": "ai"
+    },
+    "fil": {
+      "kind": "coin",
+      "name": "Filecoin",
+      "sector": "infrastructure"
+    },
+    "floki": {
+      "kind": "coin",
+      "name": "FLOKI",
+      "sector": "meme"
+    },
+    "flow": {
+      "kind": "coin",
+      "name": "Flow",
+      "sector": "gaming"
+    },
+    "flr": {
+      "kind": "coin",
+      "name": "Flare",
+      "sector": "platforms"
+    },
+    "frax": {
+      "kind": "coin",
+      "name": "Frax",
+      "sector": "defi"
+    },
+    "ftm": {
+      "kind": "coin",
+      "name": "Fantom",
+      "sector": "platforms"
+    },
+    "ftt": {
+      "kind": "coin",
+      "name": "FTX Token",
+      "sector": "exchange"
+    },
+    "fxs": {
+      "kind": "coin",
+      "name": "Frax Share",
+      "sector": "defi"
+    },
+    "gala": {
+      "kind": "coin",
+      "name": "Gala",
+      "sector": "gaming"
+    },
+    "gbp": {
+      "kind": "fiat",
+      "name": "British pound",
+      "sector": "other"
+    },
+    "glm": {
+      "kind": "coin",
+      "name": "Golem",
+      "sector": "infrastructure"
+    },
+    "gmx": {
+      "kind": "coin",
+      "name": "GMX",
+      "sector": "defi"
+    },
+    "gods": {
+      "kind": "coin",
+      "name": "Gods Unchained",
+      "sector": "gaming"
+    },
+    "grt": {
+      "kind": "coin",
+      "name": "The Graph",
+      "sector": "infrastructure"
+    },
+    "gt": {
+      "kind": "coin",
+      "name": "GateToken",
+      "sector": "exchange"
+    },
+    "gusd": {
+      "kind": "stablecoin",
+      "name": "Gemini Dollar",
+      "sector": "stablecoins"
+    },
+    "hbar": {
+      "kind": "coin",
+      "name": "Hedera",
+      "sector": "payments"
+    },
+    "hnt": {
+      "kind": "coin",
+      "name": "Helium",
+      "sector": "infrastructure"
+    },
+    "hype": {
+      "kind": "coin",
+      "name": "Hyperliquid",
+      "sector": "defi"
+    },
+    "icp": {
+      "kind": "coin",
+      "name": "Internet Computer",
+      "sector": "platforms"
+    },
+    "ilv": {
+      "kind": "coin",
+      "name": "Illuvium",
+      "sector": "gaming"
+    },
+    "imx": {
+      "kind": "coin",
+      "name": "Immutable",
+      "sector": "scaling"
+    },
+    "inj": {
+      "kind": "coin",
+      "name": "Injective",
+      "sector": "platforms"
+    },
+    "iota": {
+      "kind": "coin",
+      "name": "IOTA",
+      "sector": "platforms"
+    },
+    "jasmy": {
+      "kind": "coin",
+      "name": "JasmyCoin",
+      "sector": "infrastructure"
+    },
+    "jto": {
+      "kind": "coin",
+      "name": "Jito",
+      "sector": "defi"
+    },
+    "jup": {
+      "kind": "coin",
+      "name": "Jupiter",
+      "sector": "defi"
+    },
+    "kaia": {
+      "kind": "coin",
+      "name": "Kaia",
+      "sector": "platforms"
+    },
+    "kas": {
+      "kind": "coin",
+      "name": "Kaspa",
+      "sector": "payments"
+    },
+    "kava": {
+      "kind": "coin",
+      "name": "Kava",
+      "sector": "platforms"
+    },
+    "kcs": {
+      "kind": "coin",
+      "name": "KuCoin Token",
+      "sector": "exchange"
+    },
+    "kmno": {
+      "kind": "coin",
+      "name": "Kamino",
+      "sector": "defi"
+    },
+    "knc": {
+      "kind": "coin",
+      "name": "Kyber Network",
+      "sector": "defi"
+    },
+    "ldo": {
+      "kind": "coin",
+      "name": "Lido DAO",
+      "sector": "defi"
+    },
+    "leo": {
+      "kind": "coin",
+      "name": "UNUS SED LEO",
+      "sector": "exchange"
+    },
+    "link": {
+      "kind": "coin",
+      "name": "Chainlink",
+      "sector": "infrastructure"
+    },
+    "lpt": {
+      "kind": "coin",
+      "name": "Livepeer",
+      "sector": "infrastructure"
+    },
+    "lrc": {
+      "kind": "coin",
+      "name": "Loopring",
+      "sector": "scaling"
+    },
+    "ltc": {
+      "kind": "coin",
+      "name": "Litecoin",
+      "sector": "payments"
+    },
+    "mana": {
+      "kind": "coin",
+      "name": "Decentraland",
+      "sector": "gaming"
+    },
+    "matic": {
+      "kind": "coin",
+      "name": "Polygon (MATIC)",
+      "sector": "scaling"
+    },
+    "metis": {
+      "kind": "coin",
+      "name": "Metis",
+      "sector": "scaling"
+    },
+    "mew": {
+      "kind": "coin",
+      "name": "cat in a dogs world",
+      "sector": "meme"
+    },
+    "mina": {
+      "kind": "coin",
+      "name": "Mina",
+      "sector": "platforms"
+    },
+    "mkr": {
+      "kind": "coin",
+      "name": "Maker",
+      "sector": "defi"
+    },
+    "mnt": {
+      "kind": "coin",
+      "name": "Mantle",
+      "sector": "scaling"
+    },
+    "mog": {
+      "kind": "coin",
+      "name": "Mog Coin",
+      "sector": "meme"
+    },
+    "morpho": {
+      "kind": "coin",
+      "name": "Morpho",
+      "sector": "defi"
+    },
+    "near": {
+      "kind": "coin",
+      "name": "NEAR Protocol",
+      "sector": "platforms"
+    },
+    "neo": {
+      "kind": "coin",
+      "name": "Neo",
+      "sector": "platforms"
+    },
+    "ocean": {
+      "kind": "coin",
+      "name": "Ocean Protocol",
+      "sector": "ai"
+    },
+    "okb": {
+      "kind": "coin",
+      "name": "OKB",
+      "sector": "exchange"
+    },
+    "ondo": {
+      "kind": "coin",
+      "name": "Ondo",
+      "sector": "rwa"
+    },
+    "one": {
+      "kind": "coin",
+      "name": "Harmony",
+      "sector": "platforms"
+    },
+    "op": {
+      "kind": "coin",
+      "name": "Optimism",
+      "sector": "scaling"
+    },
+    "osmo": {
+      "kind": "coin",
+      "name": "Osmosis",
+      "sector": "defi"
+    },
+    "pax": {
+      "kind": "stablecoin",
+      "name": "Pax Dollar (PAX)",
+      "sector": "stablecoins"
+    },
+    "paxg": {
+      "kind": "pegged",
+      "name": "PAX Gold",
+      "sector": "rwa"
+    },
+    "pendle": {
+      "kind": "coin",
+      "name": "Pendle",
+      "sector": "defi"
+    },
+    "pengu": {
+      "kind": "coin",
+      "name": "Pudgy Penguins",
+      "sector": "meme"
+    },
+    "pepe": {
+      "kind": "coin",
+      "name": "Pepe",
+      "sector": "meme"
+    },
+    "perp": {
+      "kind": "coin",
+      "name": "Perpetual Protocol",
+      "sector": "defi"
+    },
+    "pol": {
+      "kind": "coin",
+      "name": "Polygon",
+      "sector": "scaling"
+    },
+    "popcat": {
+      "kind": "coin",
+      "name": "Popcat",
+      "sector": "meme"
+    },
+    "pyth": {
+      "kind": "coin",
+      "name": "Pyth Network",
+      "sector": "infrastructure"
+    },
+    "pyusd": {
+      "kind": "stablecoin",
+      "name": "PayPal USD",
+      "sector": "stablecoins"
+    },
+    "qnt": {
+      "kind": "coin",
+      "name": "Quant",
+      "sector": "infrastructure"
+    },
+    "qtum": {
+      "kind": "coin",
+      "name": "Qtum",
+      "sector": "platforms"
+    },
+    "ray": {
+      "kind": "coin",
+      "name": "Raydium",
+      "sector": "defi"
+    },
+    "render": {
+      "kind": "coin",
+      "name": "Render",
+      "sector": "ai"
+    },
+    "rlc": {
+      "kind": "coin",
+      "name": "iExec RLC",
+      "sector": "infrastructure"
+    },
+    "rlusd": {
+      "kind": "stablecoin",
+      "name": "Ripple USD",
+      "sector": "stablecoins"
+    },
+    "rndr": {
+      "kind": "coin",
+      "name": "Render (RNDR)",
+      "sector": "ai"
+    },
+    "ron": {
+      "kind": "coin",
+      "name": "Ronin",
+      "sector": "gaming"
+    },
+    "rose": {
+      "kind": "coin",
+      "name": "Oasis",
+      "sector": "platforms"
+    },
+    "rpl": {
+      "kind": "coin",
+      "name": "Rocket Pool",
+      "sector": "defi"
+    },
+    "rune": {
+      "kind": "coin",
+      "name": "THORChain",
+      "sector": "defi"
+    },
+    "s": {
+      "kind": "coin",
+      "name": "Sonic",
+      "sector": "platforms"
+    },
+    "sand": {
+      "kind": "coin",
+      "name": "The Sandbox",
+      "sector": "gaming"
+    },
+    "sei": {
+      "kind": "coin",
+      "name": "Sei",
+      "sector": "platforms"
+    },
+    "sgb": {
+      "kind": "coin",
+      "name": "Songbird",
+      "sector": "platforms"
+    },
+    "shib": {
+      "kind": "coin",
+      "name": "Shiba Inu",
+      "sector": "meme"
+    },
+    "skl": {
+      "kind": "coin",
+      "name": "SKALE",
+      "sector": "scaling"
+    },
+    "sky": {
+      "kind": "coin",
+      "name": "Sky",
+      "sector": "defi"
+    },
+    "snx": {
+      "kind": "coin",
+      "name": "Synthetix",
+      "sector": "defi"
+    },
+    "sol": {
+      "kind": "coin",
+      "name": "Solana",
+      "sector": "platforms"
+    },
+    "spx": {
+      "kind": "coin",
+      "name": "SPX6900",
+      "sector": "meme"
+    },
+    "ssv": {
+      "kind": "coin",
+      "name": "SSV Network",
+      "sector": "defi"
+    },
+    "storj": {
+      "kind": "coin",
+      "name": "Storj",
+      "sector": "infrastructure"
+    },
+    "strk": {
+      "kind": "coin",
+      "name": "Starknet",
+      "sector": "scaling"
+    },
+    "stx": {
+      "kind": "coin",
+      "name": "Stacks",
+      "sector": "scaling"
+    },
+    "sui": {
+      "kind": "coin",
+      "name": "Sui",
+      "sector": "platforms"
+    },
+    "sushi": {
+      "kind": "coin",
+      "name": "SushiSwap",
+      "sector": "defi"
+    },
+    "tao": {
+      "kind": "coin",
+      "name": "Bittensor",
+      "sector": "ai"
+    },
+    "theta": {
+      "kind": "coin",
+      "name": "Theta Network",
+      "sector": "infrastructure"
+    },
+    "tia": {
+      "kind": "coin",
+      "name": "Celestia",
+      "sector": "infrastructure"
+    },
+    "ton": {
+      "kind": "coin",
+      "name": "Toncoin",
+      "sector": "platforms"
+    },
+    "trac": {
+      "kind": "coin",
+      "name": "OriginTrail",
+      "sector": "infrastructure"
+    },
+    "trump": {
+      "kind": "coin",
+      "name": "Official Trump",
+      "sector": "meme"
+    },
+    "trx": {
+      "kind": "coin",
+      "name": "TRON",
+      "sector": "platforms"
+    },
+    "turbo": {
+      "kind": "coin",
+      "name": "Turbo",
+      "sector": "meme"
+    },
+    "tusd": {
+      "kind": "stablecoin",
+      "name": "TrueUSD",
+      "sector": "stablecoins"
+    },
+    "uma": {
+      "kind": "coin",
+      "name": "UMA",
+      "sector": "defi"
+    },
+    "uni": {
+      "kind": "coin",
+      "name": "Uniswap",
+      "sector": "defi"
+    },
+    "usd1": {
+      "kind": "stablecoin",
+      "name": "USD1",
+      "sector": "stablecoins"
+    },
+    "usdc": {
+      "kind": "stablecoin",
+      "name": "USD Coin",
+      "sector": "stablecoins"
+    },
+    "usde": {
+      "kind": "stablecoin",
+      "name": "Ethena USDe",
+      "sector": "stablecoins"
+    },
+    "usdp": {
+      "kind": "stablecoin",
+      "name": "Pax Dollar",
+      "sector": "stablecoins"
+    },
+    "usds": {
+      "kind": "stablecoin",
+      "name": "USDS",
+      "sector": "stablecoins"
+    },
+    "usdt": {
+      "kind": "stablecoin",
+      "name": "Tether",
+      "sector": "stablecoins"
+    },
+    "vet": {
+      "kind": "coin",
+      "name": "VeChain",
+      "sector": "platforms"
+    },
+    "virtual": {
+      "kind": "coin",
+      "name": "Virtuals Protocol",
+      "sector": "ai"
+    },
+    "vvv": {
+      "kind": "coin",
+      "name": "Venice Token",
+      "sector": "ai"
+    },
+    "w": {
+      "kind": "coin",
+      "name": "Wormhole",
+      "sector": "infrastructure"
+    },
+    "waves": {
+      "kind": "coin",
+      "name": "Waves",
+      "sector": "platforms"
+    },
+    "wif": {
+      "kind": "coin",
+      "name": "dogwifhat",
+      "sector": "meme"
+    },
+    "wld": {
+      "kind": "coin",
+      "name": "Worldcoin",
+      "sector": "ai"
+    },
+    "xaut": {
+      "kind": "pegged",
+      "name": "Tether Gold",
+      "sector": "rwa"
+    },
+    "xdc": {
+      "kind": "coin",
+      "name": "XDC Network",
+      "sector": "payments"
+    },
+    "xlm": {
+      "kind": "coin",
+      "name": "Stellar",
+      "sector": "payments"
+    },
+    "xmr": {
+      "kind": "coin",
+      "name": "Monero",
+      "sector": "privacy"
+    },
+    "xno": {
+      "kind": "coin",
+      "name": "Nano",
+      "sector": "payments"
+    },
+    "xrp": {
+      "kind": "coin",
+      "name": "XRP",
+      "sector": "payments"
+    },
+    "xtz": {
+      "kind": "coin",
+      "name": "Tezos",
+      "sector": "platforms"
+    },
+    "yfi": {
+      "kind": "coin",
+      "name": "yearn.finance",
+      "sector": "defi"
+    },
+    "ygg": {
+      "kind": "coin",
+      "name": "Yield Guild Games",
+      "sector": "gaming"
+    },
+    "zec": {
+      "kind": "coin",
+      "name": "Zcash",
+      "sector": "privacy"
+    },
+    "zil": {
+      "kind": "coin",
+      "name": "Zilliqa",
+      "sector": "platforms"
+    },
+    "zk": {
+      "kind": "coin",
+      "name": "ZKsync",
+      "sector": "scaling"
+    },
+    "zro": {
+      "kind": "coin",
+      "name": "LayerZero",
+      "sector": "infrastructure"
+    },
+    "zrx": {
+      "kind": "coin",
+      "name": "0x Protocol",
+      "sector": "defi"
+    }
+  },
+  "sectors": [
+    "payments",
+    "platforms",
+    "scaling",
+    "defi",
+    "infrastructure",
+    "ai",
+    "gaming",
+    "meme",
+    "exchange",
+    "privacy",
+    "rwa",
+    "stablecoins",
+    "other"
+  ]
+}

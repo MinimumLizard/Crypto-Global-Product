@@ -13,8 +13,9 @@ outputs:
 versions:
   - method_version: "1.0.0"
     status: current
+    requires_models: { crypto_universe: "1.0.0" }
     parameters:
-      pairs: [btcusd, ethusd, xrpusd, ltcusd, solusd, adausd, linkusd, dogeusd, avaxusd, dotusd]   # every USD pair
+      pairs: deep                  # every coin in deep coverage (crypto_universe METHOD.md)
       pi_top_short: 111            # days, simple average
       pi_top_long: 350             # days, simple average ...
       pi_top_multiple: 2           # ... times 2

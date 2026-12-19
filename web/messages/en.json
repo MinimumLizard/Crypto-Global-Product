@@ -139,6 +139,10 @@
       "title": "Crypto prices, returns and drawdowns",
       "summary": "Daily closing prices in US dollars for bitcoin, ether and other large crypto-assets, with returns, the fall from the highest close and realised volatility."
     },
+    "crypto_universe": {
+      "title": "Which coins are listed",
+      "summary": "Every coin Bitstamp prices in US dollars, how much of it changes hands each day, and whether it trades enough to be listed beside the others."
+    },
     "crypto_cycle": {
       "title": "Crypto cycles and long averages",
       "summary": "Long moving averages, the Pi cycle lines and the days they crossed, the bitcoin halvings, each cycle's peak and low, and monthly returns."

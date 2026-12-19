@@ -1,0 +1,25 @@
+name: crypto_universe
+market: crypto
+title_key: models.crypto_universe.title
+summary_key: models.crypto_universe.summary
+disclaimer_key: crypto_risk
+requires_datasets:
+  - crypto.ohlc_daily
+outputs:
+  - models.crypto_universe_daily
+versions:
+  - method_version: "1.0.0"
+    status: current
+    parameters:
+      quote: usd                         # coins priced in US dollars are ranked against each other
+      # The ten majors the site is built on: always in deep coverage (the collector's parse.CORE_PAIRS, less ETH/BTC).
+      core_pairs: [btcusd, ethusd, xrpusd, ltcusd, solusd, adausd, linkusd, dogeusd, avaxusd, dotusd]
+      # Not freely floating crypto-assets, so never listed with the coins: stablecoins, tokens pegged to gold, and
+      # government currencies. Always equal to the coin register's non-coin entries (config/crypto_assets.yaml; a test
+      # checks it).
+      excluded_bases: [chf, dai, eur, eurc, eurcv, eurt, fdusd, gbp, gusd, pax, paxg, pyusd, rlusd, tusd, usd1, usdc,
+                       usde, usdp, usds, usdt, xaut]
+      min_history_days: 30               # a new listing is shown once it has a month of closes
+      min_active_days_30d: 20            # traded on at least 20 of the last 30 days
+      min_median_dollar_volume_30d: 10000   # US dollars a day: the median day of the last 30 on Bitstamp
+      deep_top_n: 25                     # ranked this high on any month-end: covered by the chart library from then on

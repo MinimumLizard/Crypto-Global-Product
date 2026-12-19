@@ -32,6 +32,7 @@ MESSAGES_EN = REPO_ROOT / "web" / "messages" / "en.json"
 DISCLAIMERS = REPO_ROOT / "compliance" / "disclaimers.yaml"
 ENTITLEMENTS = REPO_ROOT / "config" / "entitlements.yaml"
 WEB_EXPORT = REPO_ROOT / "web" / "lib" / "generated" / "registry.json"
+WEB_ASSETS = REPO_ROOT / "web" / "lib" / "generated" / "crypto-assets.json"   # the coin register (core/assets.py)
 
 RELATION = re.compile(r"create\s+(?:or\s+replace\s+)?(?:table|view)\s+(?:if\s+not\s+exists\s+)?([a-z_]+\.[a-z_]+)",
                       re.IGNORECASE)
@@ -222,16 +223,19 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(order(manifests)))
         return 0
     if args.command == "export-web":
-        text = web_export_text(manifests)
+        from ..core import assets
+        files = {WEB_EXPORT: web_export_text(manifests),
+                 WEB_ASSETS: json.dumps(assets.web_export(assets.load()), indent=2, sort_keys=True) + "\n"}
         if args.check_only:
-            if not WEB_EXPORT.exists() or WEB_EXPORT.read_text() != text:
-                print(f"{WEB_EXPORT.relative_to(REPO_ROOT)} is out of date: run "
+            stale = [path for path, text in files.items() if not path.exists() or path.read_text() != text]
+            for path in stale:
+                print(f"{path.relative_to(REPO_ROOT)} is out of date: run "
                       "python -m data_platform.models.registry export-web")
-                return 1
-            return 0
-        WEB_EXPORT.parent.mkdir(parents=True, exist_ok=True)
-        WEB_EXPORT.write_text(text)
-        print(f"wrote {WEB_EXPORT.relative_to(REPO_ROOT)}")
+            return 1 if stale else 0
+        for path, text in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            print(f"wrote {path.relative_to(REPO_ROOT)}")
         return 0
     from ..core import db, settings as settings_mod
     conn = db.connect(settings_mod.load().database_url)

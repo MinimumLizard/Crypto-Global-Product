@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .._lib.crypto import closes, ema, sma
+from .._lib.crypto import chosen_pairs, closes, ema, sma
 
 
 def wilder_rsi(values: np.ndarray, n: int) -> np.ndarray:
@@ -154,8 +154,10 @@ def relations(s: pd.Series, btc: pd.Series, p: dict) -> dict[str, pd.Series]:
 
 def compute(inputs, as_of):
     p = inputs.params
-    series = closes(inputs, as_of, p["pairs"])
+    series = closes(inputs, as_of, chosen_pairs(inputs, as_of))
     btc = series.get(p["btc_pair"])
+    if btc is None:          # bitcoin is always in deep coverage; read it anyway if a test covers other pairs only
+        btc = closes(inputs, as_of, [p["btc_pair"]]).get(p["btc_pair"])
     rows = []
     for pair, s in sorted(series.items()):
         out = lines(s, p)
