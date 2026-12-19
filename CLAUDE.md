@@ -97,6 +97,20 @@ Built, on branch `claude/project-thread-l269bt` for review:
 - The website takes coins from the data, never from a list: `web/lib/markets.ts` arranges them. Never type a coin
   list into the website again; `CRYPTO_ASSETS` is only the core ten and ETH/BTC.
 
+**2026-12-19 (decision 0029, second pull request):** the owner chose all four follow-ups. Built on
+`claude/project-thread-l269bt`, one commit each:
+- Charts for every listed coin: daily for deep coverage, Sundays for every other coin ever listed
+  (`weekly_pairs: listed`, `crypto_universe.listed_since`); this keeps storage to about a seventh.
+- Model `crypto_events` and collector `us_regulators` (SEC press releases): the event feed. News sites' terms forbid
+  republishing; don't add one without terms that allow it.
+- Model `crypto_breadth`: breadth, equal-weighted sector indices, a Sunday correlation table.
+- Model `us_macro` and four collectors (`federal_reserve_board`, `us_treasury_fiscal_data`, `us_treasury_yields`,
+  `bls`) writing `macro.observation`. The Fed's Data Download Program is being retired (links stop 2027-03-31); read
+  the XML zips on the release pages. The reverse-repo H.4.1 series is found by its line; the first live run confirms
+  it. M2 (H.6) is not built yet.
+None of these collectors could be run against the real sources from a cloud session (blocked hosts): tests use
+constructed files.
+
 ## Hard rules (from the owner's brief; do not relax without written approval)
 
 1. **Never copy or imitate the paid service** the product is compared with (`docs/research/crypto-itc-review.md`).
