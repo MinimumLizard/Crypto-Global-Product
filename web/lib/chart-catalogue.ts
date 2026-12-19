@@ -97,10 +97,10 @@ export const CHARTS: ChartSpec[] = [
   planned("funding-rates", "derivatives", "derivatives", "usd"),
   planned("open-interest", "derivatives", "derivatives", "usd"),
   // Macro (US agencies)
-  planned("net-liquidity", "macro", "macro", "all"),
+  live("net-liquidity", "macro", "all", ["us_macro", "crypto_market"], "macro"),
   planned("money-supply", "macro", "macro", "all"),
-  planned("rates-yield-curve", "macro", "macro", "all"),
-  planned("inflation-jobs", "macro", "macro", "all"),
+  live("rates-yield-curve", "macro", "all", ["us_macro"], "macro"),
+  live("inflation-jobs", "macro", "all", ["us_macro"], "macro"),
   // Traditional markets
   planned("equities", "tradfi", "tradfi", "all"),
   planned("dollar-gold", "tradfi", "tradfi", "all"),

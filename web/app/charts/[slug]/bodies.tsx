@@ -6,11 +6,11 @@ import Chart from "@/components/Chart";
 import Locked from "@/components/Locked";
 import PreviewNote from "@/components/PreviewNote";
 import { barOption, dailyFrom, lineOption, overlayOption, sig, weekly, weeklyPoints } from "@/lib/charts";
-import { CRYPTO_ASSETS, assetByPair, price } from "@/lib/crypto-display";
-import { chartLines, networkLines } from "@/lib/data/charts";
+import { CRYPTO_ASSETS, assetByPair, bigDollars, price } from "@/lib/crypto-display";
+import { chartLines, macroLatest, macroLines, networkLines } from "@/lib/data/charts";
 import { correlationTable, cryptoBreadth, cryptoCycle, cryptoHistory, cryptoTrend, sectorIndices } from "@/lib/data/crypto";
 import type { Access, Viewer } from "@/lib/entitlements";
-import { NONE, date, int, num, pct, percent, ratio, tone } from "@/lib/format";
+import { NONE, date, int, monthYear, num, pct, percent, ratio, tone } from "@/lib/format";
 import { cyclePaths, monthGrid, quarterGrid, seasonality } from "@/lib/overlays";
 import { addDays, todayUTC } from "@/lib/time";
 
@@ -48,6 +48,29 @@ async function Across({ viewer }: { viewer: Viewer }) {
   const [t, b] = await Promise.all([getTranslations(), cryptoBreadth(viewer, { latest: true })]);
   const l = b.access.allowed ? b.data?.[0] : undefined;
   return l ? <p className="small muted">{t("charts.page.across", { n: int(l.coins), date: date(l.day) })}</p> : null;
+}
+
+// The strip every macro chart opens with: the latest net liquidity, 10-year yield, inflation and unemployment, and
+// the agencies the figures come from (each asks to be cited).
+async function MacroStrip({ viewer }: { viewer: Viewer }) {
+  const [t, latest] = await Promise.all([getTranslations(), macroLatest(viewer, ["net_liquidity", "ust_10y", "cpi_yoy", "unemployment"])]);
+  if (!latest.access.allowed) return null;
+  const l = latest.data!;
+  const cell = (label: string, v: string, when: string | undefined) => (
+    <div key={label} style={{ display: "contents" }}><dt>{label}</dt><dd>{v}{when ? <span className="muted small"> · {when}</span> : null}</dd></div>
+  );
+  return (
+    <section className="card readings macro-strip">
+      <h2>{t("charts.macro.strip")}</h2>
+      <dl className="facts">
+        {cell(t("charts.macro.net"), bigDollars(l.net_liquidity?.value), l.net_liquidity && t("charts.macro.weekOf", { date: date(l.net_liquidity.day) }))}
+        {cell(t("charts.macro.tenYear"), percent(l.ust_10y?.value, 2), l.ust_10y && date(l.ust_10y.day))}
+        {cell(t("charts.macro.cpi"), percent(l.cpi_yoy?.value, 1), l.cpi_yoy && monthYear(l.cpi_yoy.day))}
+        {cell(t("charts.macro.unemployment"), percent(l.unemployment?.value, 1), l.unemployment && monthYear(l.unemployment.day))}
+      </dl>
+      <p className="small muted">{t("charts.macro.sources")}</p>
+    </section>
+  );
 }
 
 function denied(...accesses: Access[]) {
@@ -542,6 +565,91 @@ export async function chartBody(slug: string, ctx: Ctx): Promise<React.ReactNode
               </tbody>
             </table>
           </div>
+        </>
+      );
+    }
+
+    case "net-liquidity": {
+      const keys = ["net_liquidity", "fed_total_assets", "tga_wednesday", "fed_reverse_repos"];
+      const [m, btc] = await Promise.all([macroLines(viewer, keys), cryptoHistory(viewer, "btcusd")]);
+      if (!m.access.allowed) return <Locked access={m.access} />;
+      const ln = m.data!.lines;
+      if (!ln.net_liquidity?.length) return <><MacroStrip viewer={viewer} /><p className="muted">{t("charts.macro.noData")}</p></>;
+      const trillions = (pts: [string, number][] | undefined) => weekly((pts ?? []).map(([d, v]): [string, number] => [d, sig(v / 1e12)!]));
+      const M = (k: string) => t(`charts.macro.lines.${k}` as never);
+      const from = ln.net_liquidity[0][0];
+      return (
+        <>
+          <PreviewNote access={m.access} />
+          <MacroStrip viewer={viewer} />
+          <Chart label={t("charts.items.net-liquidity.title")} height={380} option={lineOption(
+            [{ name: M("net_liquidity"), points: trillions(ln.net_liquidity) }], "US$ trillion", { area: true },
+          )} />
+          {btc.access.allowed && (
+            <Chart label={t("charts.macro.bitcoin")} height={260} option={lineOption(
+              [{ name: t("charts.macro.bitcoin"), points: weeklyPoints(btc.data!.filter((r) => r.day >= from), (r) => r.close) }], "USD", { logY: true },
+            )} />
+          )}
+          <h3>{t("charts.macro.parts")}</h3>
+          <Chart label={t("charts.macro.parts")} height={300} option={lineOption(
+            ["fed_total_assets", "tga_wednesday", "fed_reverse_repos"].map((k, i) => ({ name: M(k), points: trillions(ln[k]), dashed: i > 0 })), "US$ trillion",
+          )} />
+          <Readings t={t} day={m.data!.day} rows={keys.map((k): Reading => [M(k), bigDollars(last(ln[k]))])} />
+        </>
+      );
+    }
+
+    case "rates-yield-curve": {
+      const tenors: [string, number][] = [["ust_1m", 1 / 12], ["ust_3m", 0.25], ["ust_6m", 0.5], ["ust_1y", 1], ["ust_2y", 2],
+        ["ust_3y", 3], ["ust_5y", 5], ["ust_7y", 7], ["ust_10y", 10], ["ust_20y", 20], ["ust_30y", 30]];
+      const m = await macroLines(viewer, [...tenors.map(([k]) => k), "spread_10y_2y", "spread_10y_3m"]);
+      if (!m.access.allowed) return <Locked access={m.access} />;
+      const ln = m.data!.lines;
+      const M = (k: string) => t(`charts.macro.lines.${k}` as never);
+      if (!ln.ust_10y?.length) return <><MacroStrip viewer={viewer} /><p className="muted">{t("charts.macro.noData")}</p></>;
+      const day = ln.ust_10y.at(-1)![0];
+      const yearAgo = addDays(day, -365);
+      const at = (k: string, d: string) => { const pts = (ln[k] ?? []).filter(([x]) => x <= d); return pts.length ? pts[pts.length - 1] : null; };
+      const curve = (d: string) => tenors.flatMap(([k, years]): [number, number][] => { const p = at(k, d); return p && p[0] > addDays(d, -7) ? [[years, p[1]]] : []; });
+      const yearAgoDay = at("ust_10y", yearAgo)?.[0] ?? yearAgo;
+      return (
+        <>
+          <PreviewNote access={m.access} />
+          <MacroStrip viewer={viewer} />
+          <Chart label={t("charts.macro.curve")} height={320} option={overlayOption([
+            { name: t("charts.macro.curveNow", { date: date(day) }), points: curve(day) },
+            { name: t("charts.macro.curveYearAgo", { date: date(yearAgoDay) }), points: curve(yearAgoDay), dashed: true },
+          ], t("charts.macro.maturity"), "%", { linearY: true })} />
+          <Chart label={t("charts.items.rates-yield-curve.title")} height={340} option={lineOption(
+            ["ust_3m", "ust_2y", "ust_10y", "ust_30y"].map((k) => ({ name: M(k), points: weekly(ln[k] ?? []) })), "%",
+          )} />
+          <Chart label={t("charts.macro.spreads")} height={260} option={lineOption(
+            ["spread_10y_2y", "spread_10y_3m"].map((k, i) => ({ name: M(k), points: weekly(ln[k] ?? []), dashed: i === 1 })), "pp", { zeroLine: true },
+          )} />
+          <Readings t={t} day={day} rows={[
+            ...["ust_3m", "ust_2y", "ust_10y", "ust_30y"].map((k): Reading => [M(k), percent(last(ln[k]), 2)]),
+            ...["spread_10y_2y", "spread_10y_3m"].map((k): Reading => [M(k), num(last(ln[k]), 2)]),
+          ]} />
+        </>
+      );
+    }
+
+    case "inflation-jobs": {
+      const keys = ["cpi_yoy", "core_cpi_yoy", "unemployment"];
+      const m = await macroLines(viewer, keys);
+      if (!m.access.allowed) return <Locked access={m.access} />;
+      const ln = m.data!.lines;
+      const M = (k: string) => t(`charts.macro.lines.${k}` as never);
+      if (!ln.cpi_yoy?.length && !ln.unemployment?.length) return <><MacroStrip viewer={viewer} /><p className="muted">{t("charts.macro.noData")}</p></>;
+      return (
+        <>
+          <PreviewNote access={m.access} />
+          <MacroStrip viewer={viewer} />
+          <Chart label={t("charts.macro.cpi")} height={320} option={lineOption(
+            ["cpi_yoy", "core_cpi_yoy"].map((k, i) => ({ name: M(k), points: ln[k] ?? [], dashed: i === 1 })), "%", { zeroLine: true, refLines: [2] },
+          )} />
+          <Chart label={M("unemployment")} height={260} option={lineOption([{ name: M("unemployment"), points: ln.unemployment ?? [] }], "%")} />
+          <Readings t={t} day={m.data!.day} rows={keys.map((k): Reading => [M(k), percent(last(ln[k]), 1)])} />
         </>
       );
     }

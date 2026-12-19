@@ -57,6 +57,7 @@ const DATE_COLUMN: Record<string, string | null> = {
   "models.crypto_breadth_daily": "day",
   "models.crypto_sector_index": "day",
   "models.crypto_correlation": "day",
+  "models.macro_series": "day",
   "models.crypto_cycle_daily": "day",
   "models.crypto_cycle_event": "day",
   "models.crypto_cycle_anchor": "day",

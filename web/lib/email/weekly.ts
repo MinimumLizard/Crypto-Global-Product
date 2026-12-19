@@ -11,7 +11,7 @@ import { cryptoBreadth, cryptoCycle, cryptoEvents, cryptoMarketCaps, cryptoOverv
 import { FEED_KINDS, eventName, eventText } from "../events";
 import { addDays } from "../time";
 import { board } from "../markets";
-import { chartLatest, networkLatest } from "../data/charts";
+import { chartLatest, macroLatest, networkLatest } from "../data/charts";
 import type { Viewer } from "../entitlements";
 import { date, int, num, pct, percent, ratio, tone } from "../format";
 import { registry } from "../registry";
@@ -82,6 +82,24 @@ async function cryptoSections(t: T, viewer: Viewer, links: Links): Promise<{ day
     });
   } else {
     sections.push({ title: t("email.crypto.breadth"), locked: { text: t("email.crypto.breadthLocked"), cta: t("email.crypto.seePlans"), href: `${links.site}/plans`, model: "crypto_breadth" } });
+  }
+
+  // US macro (Charts): the latest figures, never a week-old free preview in an e-mail.
+  const macro = await macroLatest(viewer, ["net_liquidity", "ust_10y", "spread_10y_2y", "cpi_yoy"]);
+  const ml = macro.access.allowed && !macro.access.maxDate ? macro.data : null;
+  if (ml && ml.net_liquidity) {
+    sections.push({
+      title: t("email.crypto.macro"), intro: t("email.crypto.macroIntro"),
+      lines: [
+        { label: t("charts.macro.net"), value: bigDollars(ml.net_liquidity.value), note: t("charts.macro.weekOf", { date: date(ml.net_liquidity.day) }) },
+        { label: t("charts.macro.tenYear"), value: percent(ml.ust_10y?.value, 2) },
+        { label: t("charts.macro.lines.spread_10y_2y"), value: num(ml.spread_10y_2y?.value, 2) },
+        { label: t("charts.macro.cpi"), value: percent(ml.cpi_yoy?.value, 1) },
+      ],
+      link: { label: t("email.crypto.link"), href: `${links.site}/charts/net-liquidity` },
+    });
+  } else if (!ml) {
+    sections.push({ title: t("email.crypto.macro"), locked: { text: t("email.crypto.macroLocked"), cta: t("email.crypto.seePlans"), href: `${links.site}/plans`, model: "us_macro" } });
   }
 
   // Plus and Pro: a subscriber below the tier gets the invitation, never the figures (and not a delayed free preview

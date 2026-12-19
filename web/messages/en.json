@@ -170,6 +170,10 @@
     "crypto_breadth": {
       "title": "How widely the coins move together",
       "summary": "Across every listed coin: the share above their long averages, up over a month and ahead of bitcoin; each sector as an equal-weighted index; and how closely the most traded coins move together."
+    },
+    "us_macro": {
+      "title": "US macro figures",
+      "summary": "Net liquidity from the Fed's balance sheet and the Treasury's account, US government bond yields and the curve, and inflation and unemployment, from the agencies themselves."
     }
   },
   "errors": {
@@ -376,7 +380,10 @@
       "breadthLocked": "Market breadth, sector indices and the correlation table are part of the Charts plan.",
       "breadthAbove200": "Above their 200-day average",
       "breadthAhead": "Ahead of bitcoin over 90 days",
-      "breadthCorr": "Average correlation with bitcoin"
+      "breadthCorr": "Average correlation with bitcoin",
+      "macro": "US money and rates",
+      "macroIntro": "The latest figures from the Federal Reserve, the Treasury and the Bureau of Labor Statistics.",
+      "macroLocked": "Net liquidity, Treasury yields and inflation, from the US agencies, are part of the Charts plan."
     }
   },
   "crypto": {
@@ -1057,10 +1064,10 @@
       },
       "net-liquidity": {
         "title": "Federal Reserve net liquidity",
-        "summary": "The Federal Reserve's balance sheet minus the Treasury's account and reverse repos.",
+        "summary": "The Federal Reserve's total assets minus the Treasury's account and reverse repos, each Wednesday, beside bitcoin.",
         "what": "A common measure of how much money the US central bank is providing to markets.",
-        "how": "The Fed's total assets (weekly) minus the Treasury General Account and the overnight reverse repo facility.",
-        "read": "One of several ways to describe liquidity; its link with asset prices is debated."
+        "how": "Each Wednesday: the Fed's total assets less reverse repurchase agreements (both from its weekly H.4.1 release) less the Treasury General Account's closing balance that day (from the Treasury's own daily statement).",
+        "read": "One of several ways to describe liquidity. It leaves out other lines of the balance sheet, and whether it moves crypto prices is debated: two lines moving together does not show that one causes the other."
       },
       "money-supply": {
         "title": "Money supply (M2)",
@@ -1071,17 +1078,17 @@
       },
       "rates-yield-curve": {
         "title": "Interest rates and the yield curve",
-        "summary": "The Fed funds rate and US Treasury yields, and the gap between long and short yields.",
+        "summary": "US Treasury yields from 3 months to 30 years, the curve today against a year ago, and the gap between long and short yields.",
         "what": "The cost of money in the US and the shape of the yield curve.",
-        "how": "Treasury par yields (2, 10 years and 3 months) and their differences.",
-        "read": "An inverted curve has preceded some recessions, with long and uneven lags."
+        "how": "The Treasury's daily par yields; spreads are the 10-year yield less the 2-year and less the 3-month yield, in percentage points.",
+        "read": "An inverted curve (a negative spread) has come before some recessions, with long and uneven delays, and not before others."
       },
       "inflation-jobs": {
         "title": "Inflation and jobs",
         "summary": "US consumer price inflation and unemployment.",
         "what": "Two figures that shape interest-rate decisions.",
-        "how": "The Bureau of Labor Statistics' CPI (year-on-year change) and unemployment rate.",
-        "read": "Monthly figures are revised after publication."
+        "how": "The Bureau of Labor Statistics' consumer price index for all urban consumers: the change over 12 months for all items and for all items less food and energy; and the unemployment rate (seasonally adjusted).",
+        "read": "Monthly figures are published about two weeks after the month ends, and some are revised later."
       },
       "equities": {
         "title": "Stock markets",
@@ -1118,6 +1125,40 @@
         "how": "Every Sunday, the 20 listed coins that traded most on Bitstamp: for each pair, the Pearson correlation of daily log returns over the last 90 days, with at least 60 days on which both traded.",
         "read": "Correlation measures whether moves line up, not how big they are, and it changes over time. Most coins have moved closely with bitcoin for most of their history."
       }
+    },
+    "macro": {
+      "strip": "Latest US figures",
+      "net": "Net liquidity",
+      "tenYear": "10-year Treasury yield",
+      "cpi": "Inflation (CPI, 12 months)",
+      "unemployment": "Unemployment rate",
+      "weekOf": "week of {date}",
+      "on": "{date}",
+      "monthOf": "{date}",
+      "sources": "Sources: Board of Governors of the Federal Reserve System; U.S. Department of the Treasury; U.S. Bureau of Labor Statistics. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.",
+      "lines": {
+        "net_liquidity": "Net liquidity",
+        "fed_total_assets": "Fed total assets",
+        "tga_wednesday": "Treasury General Account",
+        "fed_reverse_repos": "Reverse repos",
+        "ust_3m": "3-month",
+        "ust_2y": "2-year",
+        "ust_10y": "10-year",
+        "ust_30y": "30-year",
+        "spread_10y_2y": "10-year less 2-year",
+        "spread_10y_3m": "10-year less 3-month",
+        "cpi_yoy": "All items",
+        "core_cpi_yoy": "Less food and energy",
+        "unemployment": "Unemployment rate"
+      },
+      "bitcoin": "Bitcoin (US dollars, weekly)",
+      "parts": "The parts",
+      "curveNow": "Latest ({date})",
+      "curveYearAgo": "A year earlier ({date})",
+      "curve": "The yield curve",
+      "spreads": "Spreads (percentage points)",
+      "maturity": "Maturity",
+      "noData": "No figures collected yet."
     }
   },
   "basics": {

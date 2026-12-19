@@ -84,6 +84,12 @@ def seed(conn) -> dict:
         for s in ("all", "platforms") for d in (OLD, NEW)])
     put("crypto_breadth", "models.crypto_correlation", [
         {"day": d, "pair_a": "btcusd", "pair_b": "ethusd", "corr": 0.75} for d in (OLD, NEW)])
+    # US macro figures (Charts, a week late for free): net liquidity is the marker.
+    put("us_macro", "models.macro_series", [
+        {"series": k, "day": d, "value": v} for d, net, ten in ((OLD, 5.60e12, 4.05), (NEW, 5678901000000.0, 4.15))
+        for k, v in (("net_liquidity", net), ("fed_total_assets", 6.6e12), ("tga_wednesday", 0.8e12),
+                     ("fed_reverse_repos", 0.12e12), ("ust_10y", ten), ("ust_2y", 3.5), ("ust_3m", 3.9),
+                     ("spread_10y_2y", ten - 3.5), ("cpi_yoy", 2.75), ("core_cpi_yoy", 3.0), ("unemployment", 4.25))])
     # The whole market by size (free, from CoinMarketCap): the day's total is the marker.
     put("crypto_marketcap", "models.crypto_market_totals", [
         {"day": d, "coins": 1000, "total_market_cap": cap, "total_volume_24h": 1.0e11, "btc_share": 0.58,
@@ -141,6 +147,7 @@ def seed(conn) -> dict:
             "crypto_market": {"new": {"api": ["77777.31"], "page": ["$77,777.31"]}, "old": {"api": [], "page": []}},
             "crypto_universe": {"new": {"api": ["81234567"], "page": ["$81.2M"]}, "old": {"api": [], "page": []}},
             "crypto_breadth": {"new": {"api": ["4987"], "page": ["4,987"]}, "old": {"api": ["4979"], "page": ["4,979"]}},
+            "us_macro": {"new": {"api": ["5678901000000"], "page": ["$5.68T"]}, "old": {"api": ["5600000000000"], "page": ["$5.60T"]}},
             "crypto_events": {"new": {"api": ["168787.87"], "page": ["$168,787.87"]}, "old": {"api": [], "page": []}},
             "crypto_marketcap": {"new": {"api": ["3210987654321"], "page": ["$3.21T"]}, "old": {"api": [], "page": []}},
             "crypto_cycle": {"new": {"api": ["55555.17", "63636.11"], "page": ["$55,555.17"]},
@@ -165,6 +172,7 @@ def seed(conn) -> dict:
                   "crypto_marketcap": ["$3.21T"],
                   "crypto_events": ["$168,787.87"],
                   "crypto_breadth": ["4,987", "4,979"],
+                  "us_macro": ["$5.68T", "$5.60T"],
                   "crypto_cycle": ["$55,555.17", "$44,444.13", "$33,333.19"],
                   "crypto_trend_bands": ["$123,456.78", "$98,765.43"],
                   "crypto_charts": ["$45,454.21", "$43,434.19"],
