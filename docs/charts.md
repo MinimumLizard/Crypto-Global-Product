@@ -51,7 +51,8 @@ price pages. The chart library is the Charts tier (and the trend bands the Resea
    minus reverse repos), M2 (H.6), Treasury yields and the curve, CPI and unemployment (BLS key needed).
 2. **Market caps** from CoinMarketCap's free plan once the owners create the API key: current dominance, the
    heatmap, market-cap comparisons, coins beating bitcoin; history builds up from then (if CoinMarketCap confirms we
-   may keep it).
+   may keep it). *2026-12-19:* the collector, the `crypto_marketcap` model (totals, shares, sectors by size) and the
+   whole-market page are built (decision 0028); they start with the key.
 3. **On-chain** once there is a Bitcoin node (the owners' computer or a small server): coin days destroyed, dormancy
    and age bands first (no price needed), realised price and MVRV once a long price history is licensed.
 4. **Paid data** only on the owners' decision: the long price history (US$79/month) first, since most charts and

@@ -83,6 +83,20 @@ lost when the cloud container resets: commit as you go.
 - Launch blockers: Bitstamp's Data License Agreement (`sources.launch_blockers()`), the lawyer's view (plan §5),
   including whether to show the 0–1 "position between the fitted bands" at all.
 
+**2026-12-19 (decision 0028):** the owner found ten coins too few ("we're kinda looking at the whole ecosystem").
+Built, on branch `claude/project-thread-l269bt` for review:
+- The Bitstamp collector discovers every dollar pair from Bitstamp's own list daily (`crypto.pair_listing`); the ten
+  core pairs and ETH/BTC (`parse.CORE_PAIRS`) must stay listed. Coins are named and grouped by the coin register,
+  `config/crypto_assets.yaml` (exported to `web/lib/generated/crypto-assets.json` by `registry export-web`).
+- Model `crypto_universe` (free): listing rules, rank by 30-day median dollar volume, and "deep coverage", which
+  `crypto_charts` and `crypto_cycle` follow (`pairs: deep`). Keep `excluded_bases` equal to the register's non-coins
+  (a test checks).
+- Model `crypto_marketcap` and collector `coinmarketcap_basic`: the whole market by size, switched off until the owners
+  add `COINMARKETCAP_API_KEY` and CoinMarketCap confirms the terms. The register is copied to `crypto.asset_register`
+  at the start of every models run, because models read only the database.
+- The website takes coins from the data, never from a list: `web/lib/markets.ts` arranges them. Never type a coin
+  list into the website again; `CRYPTO_ASSETS` is only the core ten and ETH/BTC.
+
 ## Hard rules (from the owner's brief; do not relax without written approval)
 
 1. **Never copy or imitate the paid service** the product is compared with (`docs/research/crypto-itc-review.md`).
@@ -131,7 +145,9 @@ uv sync                                                        # once (Python 3.
 TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54321/postgres uv run pytest -m "not legacy"   # what CI runs
 uv run python -m data_platform.compliance                      # copy lint
 uv run python -m data_platform.jobs.migrate                    # apply db/migrations (DATABASE_URL)
-uv run python -m data_platform.jobs.collect bitstamp           # Bitstamp daily candles (development only until licensed)
+uv run python -m data_platform.jobs.collect bitstamp           # Bitstamp daily candles, every dollar pair Bitstamp lists
+uv run python -m data_platform.jobs.collect coinmarketcap_basic   # the 1,000 largest coins (switched off until keyed)
+uv run python -m data_platform.core.assets check|unclassified  # the coin register; collected coins it does not name
 uv run python -m data_platform.jobs.models [--market crypto] [--model NAME] [--as-of D]   # --as-of: in memory only
 uv run python -m data_platform.jobs.crosscheck_crypto          # the 30 public cross-checks (docs/research/crypto-crosscheck.md)
 uv run python -m data_platform.jobs.gapcheck                   # missing days

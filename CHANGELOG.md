@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-19 — The whole market, not ten coins (decision 0028)
+
+- **Every coin Bitstamp prices in dollars** is now collected, discovered from Bitstamp's own list each day, instead of
+  ten typed-in coins. New listings arrive with their whole history; delistings are a note, not a failure. The ten core
+  coins and ETH/BTC must stay listed.
+- **Coin register** (`config/crypto_assets.yaml`): names, 13 sectors and kinds for about 200 coins, exported to the
+  website. Unknown coins still show, under their ticker.
+- **Which coins are listed** (new model `crypto_universe`, free): a month of history, trades on 20 of 30 days, a
+  median day of US$10,000; ranked by trading. Deep coverage for the chart library: the ten core coins plus any coin in
+  the top 25 on a month-end, never removed. `crypto_charts` and `crypto_cycle` follow it.
+- **Markets page**: listed coins most traded first, with sector column and filter (also `?sector=`), sector boxes by
+  their middle coin, the day's breadth, a "traded too thinly" list with reasons, stablecoins and gold tokens with
+  their distance from the peg. Movers, ticker, front page, search, portfolio, chart pickers and the weekly e-mail all
+  follow the data. Prices under a cent show four significant figures.
+- **Coin pages**: sector, rank by trading, typical day's trading, listing status, and a note when the chart library
+  does not cover the coin yet.
+- **The whole market by size** (new model `crypto_marketcap`, page `/crypto/whole-market`): CoinMarketCap's 1,000
+  largest coins, totals, shares and sectors by size. Built and tested; switched off until the owners add the free key
+  and CoinMarketCap confirms the terms.
+- New API routes `/api/v1/crypto/universe` and `/api/v1/crypto/market-caps`; tier-leak markers for both models.
+
 ## 2026-11-26 — Preview for the walk-through with Janu; Bitstamp without a licence request
 
 - The private preview was refreshed: prices to 25 November 2026; the Bitcoin network data stays at 19 November.
