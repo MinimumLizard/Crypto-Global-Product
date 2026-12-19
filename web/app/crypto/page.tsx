@@ -12,9 +12,10 @@ import PreviewNote from "@/components/PreviewNote";
 import Sparkline from "@/components/Sparkline";
 import Term from "@/components/Term";
 import { lineOption, weeklyPoints } from "@/lib/charts";
-import { CRYPTO_ASSETS, assetByPair, price } from "@/lib/crypto-display";
-import { cryptoCycle, cryptoHistory, cryptoOverview } from "@/lib/data/crypto";
-import { NONE, date, pct, percent, tone } from "@/lib/format";
+import { SECTORS, coinName, dollars, price } from "@/lib/crypto-display";
+import { cryptoCycle, cryptoHistory, cryptoOverview, cryptoUniverse } from "@/lib/data/crypto";
+import { NONE, date, pct, tone } from "@/lib/format";
+import { board, breadth, fromPeg, sectors } from "@/lib/markets";
 import { getViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -24,16 +25,21 @@ export async function generateMetadata() {
   return { title: t("crypto.title") };
 }
 
-export default async function CryptoPage() {
-  const [t, viewer] = await Promise.all([getTranslations(), getViewer()]);
-  const [overview, btc, cycle] = await Promise.all([
+export default async function CryptoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [t, viewer, query] = await Promise.all([getTranslations(), getViewer(), searchParams]);
+  const [overview, universe, btc, cycle] = await Promise.all([
     cryptoOverview(viewer),
+    cryptoUniverse(viewer),
     cryptoHistory(viewer, "btcusd"),
     cryptoCycle(viewer, "btcusd"),
   ]);
-  const order = (pair: string) => CRYPTO_ASSETS.findIndex((a) => a.pair === pair);
-  const latest = [...(overview.data?.latest ?? [])].filter((r) => assetByPair(r.pair)).sort((a, b) => order(a.pair) - order(b.pair));
-  const name = (pair: string) => t(`crypto.assets.${assetByPair(pair)!.slug}` as never);
+  // The universe is free like the prices; if it has not been computed yet, the board falls back to the core order.
+  const markets = board(overview.data?.latest ?? [], universe.access.allowed ? universe.data?.pairs ?? null : null);
+  const asked = typeof query.sector === "string" && SECTORS.includes(query.sector) ? query.sector : null;
+  const tableRows = asked ? markets.listed.filter((r) => r.asset.sector === asked) : markets.listed;
+  const groups = sectors(markets.listed);
+  const wide = breadth(markets.listed);
+  const sectorName = (s: string) => t(`crypto.sectors.${s}.name` as never);
   const cycleDays = cycle.data?.daily ?? [];
   const lastCycle = cycleDays[cycleDays.length - 1];
 
@@ -47,17 +53,108 @@ export default async function CryptoPage() {
       ) : (
         <>
           <AsOf day={overview.data?.day ?? null} calendar="crypto" />
-          <Movers rows={latest} />
-          <h2>{t("markets.tableTitle")}</h2>
+          {markets.listed.length > 0 && (
+            <p className="small">{t("markets.breadth", { up: wide.up, down: wide.down, total: markets.listed.length })}</p>
+          )}
+          <Movers rows={markets.listed} />
+
+          {markets.ranked && groups.length > 1 && (
+            <section>
+              <h2>{t("markets.sectorsTitle")}</h2>
+              <p className="section-sub">{t("markets.sectorsIntro")}</p>
+              <div className="tiles sectors">
+                {groups.map((g) => (
+                  <Link key={g.sector} href={`/crypto?sector=${g.sector}#markets`} className={`tile stat sector-tile${asked === g.sector ? " current" : ""}`}>
+                    <span className="label">{sectorName(g.sector)} · {t("markets.sectorCoins", { n: g.count })}</span>
+                    <span className={`value ${tone(g.median7d)}`}>{pct(g.median7d, 1)}</span>
+                    <span className="sub">
+                      {t("markets.sectorMedian")}: {t("crypto.d1")} <span className={tone(g.median1d)}>{pct(g.median1d, 1)}</span>
+                      {" · "}{t("crypto.d30")} <span className={tone(g.median30d)}>{pct(g.median30d, 1)}</span>
+                    </span>
+                    <span className="sub">{t("markets.sectorUp", { up: g.up1d, n: g.count })} · {t("markets.sectorLargest", { name: g.largest.asset.name })}</span>
+                  </Link>
+                ))}
+              </div>
+              <p className="small muted">{t("markets.sectorBig")}</p>
+            </section>
+          )}
+
+          <div className="section-head" id="markets">
+            <h2>{asked ? sectorName(asked) : t("markets.tableTitle")}</h2>
+            <span className="small muted">{t("markets.tableCount", { n: tableRows.length })}</span>
+          </div>
+          {asked && (
+            <p className="small">
+              {t(`crypto.sectors.${asked}.about` as never)}{" "}
+              {t("markets.showing", { sector: sectorName(asked), n: tableRows.length })}{" "}
+              <Link href="/crypto#markets">{t("markets.showAll")}</Link>
+            </p>
+          )}
+          {!markets.ranked && <p className="small muted">{t("markets.unranked")}</p>}
           {/* Coins priced in US dollars share one table, so every column compares like with like; pairs priced in
               bitcoin (ETH/BTC) are linked below it. */}
-          <CoinTable id="markets" rows={latest.filter((r) => assetByPair(r.pair)!.quote === "USD")} recent={overview.data?.recent ?? {}} />
+          <CoinTable id="markets-table" rows={tableRows} recent={overview.data?.recent ?? {}} ranked={markets.ranked} sectorChoice={!asked} />
+
+          {markets.thin.length > 0 && !asked && (
+            <details className="card thin-coins" style={{ marginTop: 24 }}>
+              <summary><strong>{t("markets.thinTitle", { n: markets.thin.length })}</strong></summary>
+              <p className="small">{t("markets.thinIntro")}</p>
+              <div className="table-wrap">
+                <table className="markets">
+                  <thead>
+                    <tr><th>{t("markets.coin")}</th><th className="num">{t("markets.price")}</th><th className="num">{t("crypto.d7")}</th>
+                      <th className="num"><Term id="dollarVolume">{t("markets.traded")}</Term></th><th>{t("markets.reason")}</th></tr>
+                  </thead>
+                  <tbody>
+                    {markets.thin.map((r) => (
+                      <tr key={r.pair}>
+                        <td><Link href={`/crypto/${r.asset.slug}`}>{r.asset.name}</Link> <span className="sub">{r.asset.label}</span></td>
+                        <td className="num">{price(r.close)}</td>
+                        <td className={`num ${tone(r.ret_7d)}`}>{pct(r.ret_7d)}</td>
+                        <td className="num">{dollars(r.universe?.med_dollar_volume_30d)}</td>
+                        <td className="small">{r.universe?.reason ? t(`markets.reason_${r.universe.reason}` as never) : NONE}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
+
+          {markets.pegged.length > 0 && !asked && (
+            <section style={{ marginTop: 24 }}>
+              <h2>{t("markets.peggedTitle")}</h2>
+              <p className="section-sub">{t("markets.peggedIntro")}</p>
+              <div className="table-wrap">
+                <table className="markets">
+                  <thead>
+                    <tr><th>{t("markets.coin")}</th><th className="num">{t("markets.price")}</th><th className="num">{t("markets.fromPeg")}</th>
+                      <th className="num"><Term id="dollarVolume">{t("markets.traded")}</Term></th></tr>
+                  </thead>
+                  <tbody>
+                    {markets.pegged.map((r) => (
+                      <tr key={r.pair}>
+                        <td><Link href={`/crypto/${r.asset.slug}`}>{r.asset.name}</Link> <span className="sub">{r.asset.label}</span></td>
+                        <td className="num">{price(r.close)}</td>
+                        <td className="num">{pct(fromPeg(r), 2)}</td>
+                        <td className="num">{dollars(r.universe?.med_dollar_volume_30d)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
           <p className="small" style={{ marginTop: 12 }}>
             {t("markets.inBitcoin")}{" "}
-            {latest.filter((r) => assetByPair(r.pair)!.quote === "BTC").map((r) => (
-              <Link key={r.pair} href={`/crypto/${assetByPair(r.pair)!.slug}`}>{assetByPair(r.pair)!.label} →</Link>
+            {markets.crosses.map((r) => (
+              <Link key={r.pair} href={`/crypto/${r.asset.slug}`}>{coinName(r.asset, t)} ({r.asset.label}) →</Link>
             ))}
           </p>
+          {markets.ranked && (
+            <p className="small muted">{t("markets.coverage", { listed: markets.listed.length, thin: markets.thin.length, pegged: markets.pegged.length })}</p>
+          )}
           <p className="small muted" style={{ marginTop: 12 }}>{t("crypto.utcDay")} {t("crypto.history")}</p>
         </>
       )}
@@ -102,7 +199,7 @@ export default async function CryptoPage() {
         </>
       )}
 
-      <ModelFooter models={["crypto_market", "crypto_cycle"]} shownAbove={["crypto_risk"]} />
+      <ModelFooter models={["crypto_market", "crypto_universe", "crypto_cycle"]} shownAbove={["crypto_risk"]} />
     </>
   );
 }

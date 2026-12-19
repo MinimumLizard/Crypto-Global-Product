@@ -22,6 +22,21 @@ export interface MarketDay {
   vol_90d: number | null;
 }
 
+export interface UniverseDay {
+  pair: string;
+  day: string;
+  close: number;
+  dollar_volume: number;
+  med_dollar_volume_30d: number | null;
+  active_days_30d: number;
+  history_days: number;
+  eligible: boolean;
+  reason: "excluded_kind" | "short_history" | "inactive" | "thin" | null;
+  liquidity_rank: number | null;
+  deep: boolean;
+  deep_since: string | null;
+}
+
 export interface CycleDay {
   pair: string;
   day: string;
@@ -118,7 +133,37 @@ export async function cryptoOverview(viewer: Viewer, date?: string): Promise<Res
       (recent[r.pair] ??= []).push(r.close);
       last[r.pair] = r;
     }
-    return { day, latest: Object.values(last), recent };
+    // Only pairs with a close on the latest day: a coin Bitstamp delisted (or whose trading paused) keeps its history
+    // but leaves the board rather than showing an old price beside today's.
+    return { day, latest: Object.values(last).filter((r) => r.day === day), recent };
+  });
+}
+
+/** Every collected dollar pair on the latest day (on or before `date`): how much it trades, whether it is listed, its
+ * rank and whether the chart library covers it. Keyed by pair. */
+export async function cryptoUniverse(viewer: Viewer, date?: string): Promise<Result<{ day: string | null; pairs: Record<string, UniverseDay> }>> {
+  return withModel(viewer, "crypto_universe", async (g) => {
+    const day = await latestDay(g, "models.crypto_universe_daily", null, cappedDate(g, date));
+    if (!day) return { day: null, pairs: {} };
+    const rows = await readOutput<UniverseDay>(g, "models.crypto_universe_daily", { where: "day = ?", params: [day] });
+    return { day, pairs: Object.fromEntries(rows.map((r) => [r.pair, r])) };
+  });
+}
+
+/** One pair's latest universe row (its listing, rank and coverage), or null if it has none. */
+export async function cryptoUniversePair(viewer: Viewer, pair: string): Promise<Result<UniverseDay | null>> {
+  return withModel(viewer, "crypto_universe", async (g) => {
+    const rows = await readOutput<UniverseDay>(g, "models.crypto_universe_daily", { where: "pair = ?", params: [pair], orderBy: "day desc", limit: 1 });
+    return rows[0] ?? null;
+  });
+}
+
+/** The coins the chart library covers (deep coverage). Coverage never ends, so each covered coin has exactly one row
+ * on the day it began (deep_since); a coin delisted since is still covered. */
+export async function deepPairs(viewer: Viewer): Promise<Result<string[]>> {
+  return withModel(viewer, "crypto_universe", async (g) => {
+    const rows = await readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "deep and day = deep_since", orderBy: "pair" });
+    return rows.map((r) => r.pair);
   });
 }
 

@@ -2,5 +2,6 @@
 // lessons). Their text is in messages (learn.terms.<id>).
 export const GLOSSARY = [
   "drawdown", "volatility", "movingAverage", "logScale", "halving", "marketCap", "mayer", "powerLaw", "methodVersion",
+  "liquidityRank", "dollarVolume",
 ] as const;
 export type GlossaryTerm = (typeof GLOSSARY)[number];

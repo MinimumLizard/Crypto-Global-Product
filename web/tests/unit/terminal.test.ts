@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { CHARTS, isLive } from "@/lib/chart-catalogue";
-import { CRYPTO_ASSETS } from "@/lib/crypto-display";
+import { SECTORS } from "@/lib/crypto-display";
 import { LESSONS } from "@/lib/lessons";
 import messages from "@/messages/en.json";
 
@@ -37,7 +37,7 @@ describe("site search index", () => {
 
   it("has a title for every coin, live chart and lesson it lists", () => {
     const keys = [
-      ...CRYPTO_ASSETS.map((a) => `crypto.assets.${a.slug}`),
+      ...SECTORS.map((s) => `crypto.sectors.${s}.name`), "crypto.inBitcoinName",
       ...CHARTS.filter(isLive).map((c) => `charts.items.${c.slug}.title`),
       ...LESSONS.map((l) => `basics.lessons.${l.slug}.title`),
       "nav.start", "nav.portfolio", "nav.plans", "nav.methods",

@@ -55,7 +55,17 @@ def seed(conn) -> dict:
     put("crypto_market", "models.crypto_market_daily", [
         {"pair": "btcusd", **market(d, c)} for d, c in ((OLD, 66666.21), (MID, 67676.21), (NEW, 77777.31))] + [
         {"pair": "ethusd", **market(d, c)} for d, c in ((OLD, 2222.41), (NEW, 2323.41))] + [
-        {"pair": "ethbtc", **market(d, c)} for d, c in ((OLD, 0.031113), (NEW, 0.032223))])
+        {"pair": "ethbtc", **market(d, c)} for d, c in ((OLD, 0.031113), (NEW, 0.032223))] + [
+        {"pair": "solusd", **market(d, c)} for d, c in ((OLD, 141.51), (NEW, 151.61))])
+    # The coin universe (free): which coins are listed, their rank by trading and the chart library's coverage.
+    # SOL's 30-day median dollar volume is the marker; SOL is listed but not (yet) in deep coverage.
+    def universe(pair, day, rank, med, deep):
+        return {"pair": pair, "day": day, "close": 1.0, "dollar_volume": med, "med_dollar_volume_30d": med,
+                "active_days_30d": 30, "history_days": 900, "eligible": True, "reason": None, "liquidity_rank": rank,
+                "deep": deep, "deep_since": "2022-08-31" if deep else None}
+    put("crypto_universe", "models.crypto_universe_daily", [
+        universe(pair, d, rank, med, deep) for d in (OLD, NEW)
+        for pair, rank, med, deep in (("btcusd", 1, 9.0e8, True), ("ethusd", 2, 3.0e8, True), ("solusd", 3, 81234567.0, False))])
     put("crypto_cycle", "models.crypto_cycle_daily", [
         {"pair": "btcusd", "day": d, "close": c, "sma_50": 70000.0, "sma_200": 71000.0, "mayer": 1.1, "sma_200w": w,
          "sma_200w_chg_4w": 0.02, "sma_20w": 72000.0, "ema_21w": 73000.0, "dist_20w": 0.05, "last_halving": "2024-04-20",
@@ -97,6 +107,7 @@ def seed(conn) -> dict:
         "recent_window": {},
         "models": {
             "crypto_market": {"new": {"api": ["77777.31"], "page": ["$77,777.31"]}, "old": {"api": [], "page": []}},
+            "crypto_universe": {"new": {"api": ["81234567"], "page": ["$81.2M"]}, "old": {"api": [], "page": []}},
             "crypto_cycle": {"new": {"api": ["55555.17", "63636.11"], "page": ["$55,555.17"]},
                              "mid": {"api": ["44444.13", "62626.11"], "page": ["$44,444.13"]},
                              "old": {"api": ["33333.19", "61616.11"], "page": ["$33,333.19"]}},
@@ -115,6 +126,7 @@ def seed(conn) -> dict:
         # the weekly e-mail (as /email/crypto shows it): each tier's figures, and no delayed preview in an e-mail.
         # The first value is the one a subscriber with the tier sees; the rest must never appear.
         "email": {"crypto_market": ["$77,777.31"],
+                  "crypto_universe": ["$81.2M"],
                   "crypto_cycle": ["$55,555.17", "$44,444.13", "$33,333.19"],
                   "crypto_trend_bands": ["$123,456.78", "$98,765.43"],
                   "crypto_charts": ["$45,454.21", "$43,434.19"],

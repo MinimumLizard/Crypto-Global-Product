@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import Disclaimer, { SITE_WIDE_DISCLAIMERS } from "./Disclaimer";
 import Logo from "./Logo";
+import { assetBySlug } from "@/lib/crypto-display";
 
 export default async function SiteFooter() {
   const t = await getTranslations();
@@ -20,8 +21,8 @@ export default async function SiteFooter() {
             <h3>{t("footer.markets")}</h3>
             <ul>
               <li><Link href="/crypto">{t("nav.crypto")}</Link></li>
-              <li><Link href="/crypto/btc">{t("crypto.assets.btc")}</Link></li>
-              <li><Link href="/crypto/eth">{t("crypto.assets.eth")}</Link></li>
+              <li><Link href="/crypto/btc">{assetBySlug("btc")!.name}</Link></li>
+              <li><Link href="/crypto/eth">{assetBySlug("eth")!.name}</Link></li>
             </ul>
           </div>
           <div>

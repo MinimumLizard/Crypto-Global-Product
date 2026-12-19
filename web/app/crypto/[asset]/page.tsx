@@ -12,8 +12,8 @@ import Sparkline from "@/components/Sparkline";
 import StatTile from "@/components/StatTile";
 import Term from "@/components/Term";
 import { lineOption, sig, weeklyPoints } from "@/lib/charts";
-import { assetBySlug, price } from "@/lib/crypto-display";
-import { type CycleAnchor, type TrendDay, cryptoCycle, cryptoHistory, cryptoTrend } from "@/lib/data/crypto";
+import { assetBySlug, coinName, dollars, price } from "@/lib/crypto-display";
+import { type CycleAnchor, type TrendDay, cryptoCycle, cryptoHistory, cryptoTrend, cryptoUniverse, cryptoUniversePair } from "@/lib/data/crypto";
 import { NONE, date, int, num, pct, percent, ratio, tone } from "@/lib/format";
 import type { ModelName } from "@/lib/registry";
 import { decodeSegment } from "@/lib/params";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ asset: st
   const asset = assetBySlug(decodeSegment((await params).asset));
   if (!asset) return {};
   const t = await getTranslations();
-  return { title: t(`crypto.assets.${asset.slug}` as never) };
+  return { title: coinName(asset, t) };
 }
 
 export default async function CryptoAssetPage({ params }: { params: Promise<{ asset: string }> }) {
@@ -35,12 +35,20 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
   if (!asset) notFound();
   const [t, viewer] = await Promise.all([getTranslations(), getViewer()]);
   const isBtc = asset.pair === "btcusd";
+  // Where the coin stands in the coin universe: its sector, rank by trading, and whether the chart library covers it.
+  const [universeRow, universeDay] = await Promise.all([
+    asset.quote === "USD" ? cryptoUniversePair(viewer, asset.pair) : null,
+    asset.quote === "USD" ? cryptoUniverse(viewer) : null,
+  ]);
+  const u = universeRow?.access.allowed ? universeRow.data : null;
+  const listedCount = universeDay?.access.allowed ? Object.values(universeDay.data?.pairs ?? {}).filter((r) => r.eligible).length : 0;
+  const covered = asset.core || Boolean(u?.deep);
   const [history, cycle, trend] = await Promise.all([
     cryptoHistory(viewer, asset.pair),
-    asset.cycle ? cryptoCycle(viewer, asset.pair) : null,
+    asset.cycle && covered ? cryptoCycle(viewer, asset.pair) : null,
     isBtc ? cryptoTrend(viewer, asset.pair) : null,
   ]);
-  const name = t(`crypto.assets.${asset.slug}` as never);
+  const name = coinName(asset, t);
   const rows = history.data ?? [];
   const last = rows[rows.length - 1];
   if (history.access.allowed && !last) notFound();
@@ -50,10 +58,11 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
   const p = (v: number | null | undefined) => price(v, asset.quote);
   const year = rows.slice(-365);
   const low = rows.reduce((m, r) => (r.close < m.close ? r : m), rows[0] ?? { close: NaN, day: "" });
-  const libCharts = CHARTS.filter((c) => isLive(c) && asset.quote === "USD"
+  const libCharts = CHARTS.filter((c) => isLive(c) && asset.quote === "USD" && covered
     && (c.assets === "usd" || (c.assets === "alts" && asset.slug !== "btc") || (c.assets === "btc" && asset.slug === "btc")));
   const unit = asset.quote === "USD" ? "USD" : "BTC";
-  const models: ModelName[] = ["crypto_market", ...(asset.cycle ? (["crypto_cycle"] as const) : []), ...(isBtc ? (["crypto_trend_bands"] as const) : [])];
+  const models: ModelName[] = ["crypto_market", ...(asset.quote === "USD" ? (["crypto_universe"] as const) : []),
+    ...(cycle ? (["crypto_cycle"] as const) : []), ...(isBtc ? (["crypto_trend_bands"] as const) : [])];
 
   const anchorLabel = (a: CycleAnchor) => t(`cryptoAsset.kind_${a.kind}` as never, { n: a.epoch } as never);
 
@@ -100,6 +109,22 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
                 <dt><Term id="drawdown">{t("cryptoAsset.drawdown")}</Term></dt><dd>{pct(last.drawdown)}</dd>
                 <dt><Term id="volatility">{t("cryptoAsset.vol30")}</Term></dt><dd>{percent(last.vol_30d == null ? null : last.vol_30d * 100, 0)} · {t("cryptoAsset.vol90")} {percent(last.vol_90d == null ? null : last.vol_90d * 100, 0)}</dd>
                 <dt>{t("coin.firstClose")}</dt><dd>{p(rows[0].close)} · {date(rows[0].day)}</dd>
+                {asset.quote === "USD" && (
+                  <>
+                    <dt>{t("coin.sector")}</dt>
+                    <dd><Link href={`/crypto?sector=${asset.sector}#markets`}>{t(`crypto.sectors.${asset.sector}.name` as never)}</Link></dd>
+                  </>
+                )}
+                {u && (
+                  <>
+                    <dt><Term id="liquidityRank">{t("coin.rank")}</Term></dt>
+                    <dd>{u.liquidity_rank ? t("coin.rankValue", { rank: u.liquidity_rank, total: listedCount }) : NONE}</dd>
+                    <dt><Term id="dollarVolume">{t("coin.traded")}</Term></dt><dd>{dollars(u.med_dollar_volume_30d)}</dd>
+                    <dt>{t("coin.status")}</dt>
+                    <dd>{u.eligible ? t("coin.listed") : u.reason === "excluded_kind" ? t("coin.pegged")
+                      : t("coin.notListed", { reason: t(`markets.reason_${u.reason}` as never) })}</dd>
+                  </>
+                )}
               </dl>
               {asset.slug === "eth" && <p className="small" style={{ marginTop: 8, marginBottom: 0 }}><Link href="/crypto/ethbtc">{t("cryptoAsset.ethbtc")} →</Link></p>}
             </section>
@@ -340,6 +365,10 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
           )}
         </>
       )}
+      {asset.quote === "USD" && asset.kind === "coin" && !covered && history.access.allowed && (
+        <p className="notice" style={{ marginTop: 32 }}>{t("coin.notDeep", { name, top: 25 })}</p>
+      )}
+      {covered && u?.deep_since && !asset.core && <p className="small muted" style={{ marginTop: 32 }}>{t("coin.deepSince", { date: date(u.deep_since) })}</p>}
       {libCharts.length > 0 && (
         <section style={{ marginTop: 40 }}>
           <div className="section-head"><h2>{t("coin.chartsTitle", { name })}</h2></div>
