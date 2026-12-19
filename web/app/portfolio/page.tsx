@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import Locked from "@/components/Locked";
-import { CRYPTO_ASSETS, assetByPair, price } from "@/lib/crypto-display";
+import { assetByPair, price } from "@/lib/crypto-display";
 import { cryptoOverview } from "@/lib/data/crypto";
 import { date, pct, tone } from "@/lib/format";
 import { getViewer } from "@/lib/viewer";
@@ -21,10 +21,12 @@ export async function generateMetadata() {
 export default async function PortfolioPage() {
   const [t, viewer] = await Promise.all([getTranslations(), getViewer()]);
   const overview = await cryptoOverview(viewer);
-  const order = (pair: string) => CRYPTO_ASSETS.findIndex((a) => a.pair === pair);
+  // Every coin priced in dollars today, thinly traded ones and stablecoins included (a visitor may own any of them),
+  // in alphabetical order.
   const rows = [...(overview.data?.latest ?? [])]
-    .filter((r) => assetByPair(r.pair)?.quote === "USD").sort((a, b) => order(a.pair) - order(b.pair));
-  const name = (pair: string) => t(`crypto.assets.${assetByPair(pair)!.slug}` as never);
+    .filter((r) => assetByPair(r.pair)?.quote === "USD" && assetByPair(r.pair)?.kind !== "fiat")
+    .sort((a, b) => assetByPair(a.pair)!.name.localeCompare(assetByPair(b.pair)!.name));
+  const name = (pair: string) => assetByPair(pair)!.name;
 
   return (
     <>

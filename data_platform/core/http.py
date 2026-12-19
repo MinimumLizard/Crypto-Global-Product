@@ -57,7 +57,9 @@ class PoliteClient:
             self.sleep(self.min_interval - gap)
         self._last[host] = time.monotonic()
 
-    def request(self, method: str, url: str, params: dict | None = None) -> Response:
+    def request(self, method: str, url: str, params: dict | None = None, headers: dict | None = None) -> Response:
+        """`headers` are sent with this request only and never recorded (an API key goes here, not in params,
+        because params are archived with every response)."""
         params = dict(params or {})
         host = urlsplit(url).netloc
         last_error = None
@@ -68,9 +70,10 @@ class PoliteClient:
             self.calls += 1
             try:
                 if method == "GET":
-                    r = self.session.get(url, params=params or None, timeout=self.timeout, allow_redirects=True)
+                    r = self.session.get(url, params=params or None, headers=headers, timeout=self.timeout,
+                                         allow_redirects=True)
                 else:
-                    r = self.session.post(url, data=params, timeout=self.timeout, allow_redirects=True)
+                    r = self.session.post(url, data=params, headers=headers, timeout=self.timeout, allow_redirects=True)
             except requests.RequestException as exc:
                 last_error = exc
                 continue

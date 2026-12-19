@@ -10,8 +10,9 @@ outputs:
 versions:
   - method_version: "1.0.0"
     status: current
+    requires_models: { crypto_universe: "1.0.0" }
     parameters:
-      pairs: [btcusd, ethusd, xrpusd, ltcusd, solusd, adausd, linkusd, dogeusd, avaxusd, dotusd]   # every USD pair
+      pairs: deep                  # every coin in deep coverage (crypto_universe METHOD.md)
       btc_pair: btcusd             # the pair the others are measured against
       annualisation_days: 365      # crypto trades every day of the year
       sma_days: [350, 730]         # long averages behind the multiplier bands (350 days; two years)

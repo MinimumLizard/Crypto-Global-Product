@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { foundUseful } from "@/lib/data/feedback";
 import { LESSONS, lessonIndex } from "@/lib/lessons";
 import { decodeSegment } from "@/lib/params";
+import { assetBySlug } from "@/lib/crypto-display";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const i = lessonIndex(decodeSegment((await params).slug));
@@ -28,7 +29,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const seeLabel = (href: string) =>
     href.startsWith("/charts/") ? t(`charts.items.${href.slice(8)}.title` as never)
     : href.startsWith("/learn#") ? t(`learn.terms.${href.slice(7)}.name` as never)
-    : href === "/crypto/btc" ? t("crypto.assets.btc") : t("nav.crypto");
+    : href === "/crypto/btc" ? assetBySlug("btc")!.name : t("nav.crypto");
   return (
     <article className="lesson">
       <p className="small"><Link href="/learn">← {t("basics.back")}</Link></p>

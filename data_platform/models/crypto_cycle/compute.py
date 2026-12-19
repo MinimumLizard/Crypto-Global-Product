@@ -8,7 +8,7 @@ import datetime as dt
 import numpy as np
 import pandas as pd
 
-from .._lib.crypto import HALVINGS, closes, ema, epoch_of, sma, weekly_sma_and_ema
+from .._lib.crypto import HALVINGS, chosen_pairs, closes, ema, epoch_of, sma, weekly_sma_and_ema
 
 
 def _f(v) -> float | None:
@@ -126,7 +126,7 @@ def monthly(pair: str, s: pd.Series) -> list[dict]:
 def compute(inputs, as_of):
     p = inputs.params
     daily, events, anchor_rows, months = [], [], [], []
-    for pair, s in sorted(closes(inputs, as_of, p["pairs"]).items()):
+    for pair, s in sorted(closes(inputs, as_of, chosen_pairs(inputs, as_of)).items()):
         lines = daily_lines(s, p)
         for day, r in lines.iterrows():
             if np.isnan(r["close"]):

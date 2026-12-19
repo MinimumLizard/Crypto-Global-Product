@@ -1,5 +1,8 @@
 """Bitstamp collector: parsers against real responses recorded on 2026-10-18 (tests/fixtures/bitstamp, a few
-candles each), and the collector against a fake API that answers the way Bitstamp's does (no network)."""
+candles each), and the collector against a fake API that answers the way Bitstamp's does (no network).
+
+trading-pairs-info_constructed.json is written by hand in the documented format of Bitstamp's list of pairs (this
+session's network could not reach Bitstamp on 2026-12-19), with a mix of pairs that exercises every rule."""
 from __future__ import annotations
 
 import datetime as dt
@@ -78,8 +81,61 @@ def test_candles_must_be_in_order_and_the_pair_must_be_known():
         {"timestamp": "1315958400", "open": "1", "high": "1", "low": "1", "close": "1", "volume": "1"}]}}).encode()
     with pytest.raises(parse.BitstampFormatError, match="out of order"):
         parse.parse_ohlc(two, "btcusd")
-    with pytest.raises(parse.BitstampFormatError, match="not one of the collected pairs"):
+    with pytest.raises(parse.BitstampFormatError, match="is for 'BTC/USD', not 'XYZ/USD'"):
         parse.parse_ohlc(_doc(), "xyzusd")
+    with pytest.raises(parse.BitstampFormatError, match="not a pair the collector understands"):
+        parse.parse_ohlc(_doc(), "btcjpy")
+    assert parse.parse_ohlc(_doc(pair="1INCH/USD"), "1inchusd", "1INCH/USD")[0]["pair"] == "1inchusd"
+
+
+# --- the list of pairs ------------------------------------------------------------------------------------------
+
+def test_every_listed_pair_is_read_and_checked():
+    listing = parse.parse_pairs_info(body("trading-pairs-info_constructed.json"))
+    by = {p["pair"]: p for p in listing}
+    assert len(listing) == 19
+    assert by["btcusd"] == {"pair": "btcusd", "name": "BTC/USD", "base": "btc", "quote": "usd", "trading": True,
+                            "description": "Bitcoin / U.S. dollar"}
+    assert by["1inchusd"]["base"] == "1inch" and not by["fttusd"]["trading"]
+
+
+def test_which_pairs_are_collected():
+    from data_platform.core import assets
+
+    listing = parse.parse_pairs_info(body("trading-pairs-info_constructed.json"))
+    chosen, problems = parse.select_pairs(listing, assets.register())
+    names = [p["pair"] for p in chosen]
+    assert names[:11] == list(parse.CORE_PAIRS)                  # the core pairs first, in their order
+    assert names[11:] == ["1inchusd", "pepeusd", "usdcusd", "zzzusd"]   # then every other dollar pair, A to Z
+    # never: a pair in euros (the same coin again), a government currency, a pair whose trading is switched off
+    assert not {"btceur", "eurusd", "gbpusd", "fttusd"} & set(names)
+    assert problems == []
+
+
+def test_a_core_pair_that_leaves_the_list_or_stops_trading_is_a_problem():
+    from data_platform.core import assets
+
+    listing = parse.parse_pairs_info(body("trading-pairs-info_constructed.json"))
+    listing = [p for p in listing if p["pair"] != "dotusd"]
+    listing = [dict(p, trading=False) if p["pair"] == "solusd" else p for p in listing]
+    chosen, problems = parse.select_pairs(listing, assets.register())
+    assert problems == ["solusd is listed with trading disabled", "dotusd is no longer in Bitstamp's list of pairs"]
+    assert "solusd" not in [p["pair"] for p in chosen]
+
+
+@pytest.mark.parametrize("doc, message", [
+    (b"[]", "non-empty list"),
+    (b'{"error": "x"}', "non-empty list"),
+    (b'[{"name": "BTC-USD", "url_symbol": "btcusd", "trading": "Enabled"}]', "unexpected pair"),
+    (b'[{"name": "BTC/USD", "url_symbol": "btceur", "trading": "Enabled"}]', "not 'BTC/USD' in lower case"),
+    (b'[{"name": "BTC/USD", "url_symbol": "btcusd", "trading": "On"}]', "has trading 'On'"),
+    (b'[{"name": "BTC/USD", "url_symbol": "btcusd", "trading": "Enabled"},'
+     b' {"name": "BTC/USD", "url_symbol": "btcusd", "trading": "Enabled"}]', "listed twice"),
+    (b"<html>Just a moment...</html>", "not JSON"),
+])
+def test_an_unexpected_list_of_pairs_is_refused(doc, message):
+    with pytest.raises(parse.BitstampFormatError, match=message):
+        parse.parse_pairs_info(doc)
 
 
 # --- the collector, against a fake API ---------------------------------------------------------------------------
@@ -87,14 +143,30 @@ def test_candles_must_be_in_order_and_the_pair_must_be_known():
 class FakeBitstamp:
     """Answers like Bitstamp: the candles in [start, start + limit days), including the unfinished current day."""
 
-    def __init__(self, listed: dict[str, dt.date], now: dt.datetime, silent: set[str] = frozenset()):
+    def __init__(self, listed: dict[str, dt.date], now: dt.datetime, silent: set[str] = frozenset(),
+                 disabled: set[str] = frozenset(), delisted: set[str] = frozenset()):
         self.listed, self.now, self.silent = listed, now, silent
+        self.disabled, self.delisted = disabled, delisted
         self.calls: list[tuple[str, dt.date]] = []
+        self.list_calls = 0
+
+    def pairs_info(self) -> bytes:
+        out = []
+        for p in json.loads(body("trading-pairs-info_constructed.json")):
+            if p["url_symbol"] in self.delisted:
+                continue
+            if p["url_symbol"] in self.disabled:
+                p = dict(p, trading="Disabled")
+            out.append(p)
+        return json.dumps(out).encode()
 
     def close(self, pair: str, day: dt.date) -> float:
         return 100.0 + (day - dt.date(2026, 1, 1)).days + (1000 if pair == "ethusd" else 0)
 
     def request(self, method, url, params=None):
+        if url == bs.PAIRS_API:
+            self.list_calls += 1
+            return Response(method, url, params, 200, self.pairs_info(), "application/json", self.now)
         pair = url.rstrip("/").rsplit("/", 1)[-1]
         start = dt.datetime.fromtimestamp(params["start"], UTC).date()
         self.calls.append((pair, start))
@@ -102,12 +174,12 @@ class FakeBitstamp:
         candles = []
         for k in range(params["limit"]):
             day = start + dt.timedelta(days=k)
-            if day > today or day < self.listed[pair] or pair in self.silent:
+            if day > today or day < self.listed.get(pair, dt.date(2100, 1, 1)) or pair in self.silent:
                 continue
             c = self.close(pair, day)
             candles.append({"timestamp": str(parse.unix(day)), "open": str(c), "high": str(c + 1), "low": str(c - 1),
                             "close": str(c), "volume": "2.5"})
-        doc = {"data": {"pair": parse.PAIRS[pair], "ohlc": candles}}
+        doc = {"data": {"pair": parse.default_name(pair), "ohlc": candles}}
         return Response(method, url, params, 200, json.dumps(doc).encode(), "application/json", self.now)
 
 
@@ -116,7 +188,7 @@ def small_history(monkeypatch):
     """Two pairs, history from 2026-09-01, ten-day windows: every path of the collector in a few requests."""
     monkeypatch.setattr(bs, "HISTORY_START", dt.date(2026, 9, 1))
     monkeypatch.setattr(bs, "WINDOW_DAYS", 10)
-    monkeypatch.setattr(bs.BitstampCollector, "pairs", ("btcusd", "ethusd"))
+    monkeypatch.setattr(bs.BitstampCollector, "only", ("btcusd", "ethusd"))
     return {"btcusd": dt.date(2026, 9, 1), "ethusd": dt.date(2026, 9, 25)}     # ETH "listed" later
 
 
@@ -144,7 +216,9 @@ def test_backfill_then_increments_and_reruns_add_nothing(conn, store, small_hist
     assert btc[-1]["close"] == http.close("btcusd", dt.date(2026, 10, 17)) and btc[-1]["volume"] == 2.5
     # every response was archived and catalogued before it was parsed
     fetches = conn.execute("select count(*) n from ops.raw_fetches where source_id = 'bitstamp'").fetchone()["n"]
-    assert fetches == len(http.calls) == 10                  # five ten-day windows per pair
+    assert fetches == len(http.calls) + http.list_calls == 11   # the list, then five ten-day windows per pair
+    listed = conn.execute("select count(*) n from crypto.pair_listing where day = '2026-10-18'").fetchone()["n"]
+    assert listed == 19                                      # what Bitstamp listed that day, every pair
 
     again = run(conn, store, FakeBitstamp(small_history, now))
     assert not again.new_data and again.rows_added == 0
@@ -193,3 +267,46 @@ def test_a_refetched_day_that_differs_is_recorded_never_written_over(conn, store
     assert conflict["incoming"]["close"] == rows[0]["close"] + 1
     with pytest.raises(psycopg.Error):                                    # and the table refuses edits outright
         conn.execute("update crypto.ohlc_daily set close = 1")
+
+
+@pytest.fixture
+def whole_list(monkeypatch):
+    """Every pair in the constructed list, history from 2026-10-01, thirty-day windows."""
+    monkeypatch.setattr(bs, "HISTORY_START", dt.date(2026, 10, 1))
+    monkeypatch.setattr(bs, "WINDOW_DAYS", 30)
+    listed = {p: dt.date(2026, 10, 1) for p in parse.CORE_PAIRS}
+    listed.update({"pepeusd": dt.date(2026, 10, 5), "1inchusd": dt.date(2026, 10, 1), "usdcusd": dt.date(2026, 10, 1),
+                   "zzzusd": dt.date(2026, 10, 15)})
+    return listed
+
+
+@pytest.mark.db
+def test_every_dollar_pair_is_collected_and_a_new_listing_needs_no_code_change(conn, store, whole_list):
+    now = dt.datetime(2026, 10, 18, 0, 20, tzinfo=UTC)
+    result = run(conn, store, FakeBitstamp(whole_list, now))
+    pairs = {r["pair"] for r in conn.execute("select distinct pair from crypto.ohlc_daily")}
+    assert pairs == set(parse.CORE_PAIRS) | {"pepeusd", "1inchusd", "usdcusd", "zzzusd"}
+    assert "15 pairs" in result.message
+    assert stored(conn, "zzzusd")[0]["day"] == dt.date(2026, 10, 15)       # a late listing: its whole history
+
+
+@pytest.mark.db
+def test_a_delisted_pair_is_a_note_but_a_delisted_core_pair_fails_the_run(conn, store, whole_list):
+    now = dt.datetime(2026, 10, 18, 0, 20, tzinfo=UTC)
+    run(conn, store, FakeBitstamp(whole_list, now))
+    later = now + dt.timedelta(days=1)
+    result = run(conn, store, FakeBitstamp(whole_list, later, delisted={"pepeusd"}, disabled={"zzzusd"}))
+    assert "pepeusd: not collected, it is no longer listed (last candle 2026-10-17)" in result.message
+    assert "zzzusd: not collected, trading is switched off (last candle 2026-10-17)" in result.message
+    assert stored(conn, "btcusd")[-1]["day"] == dt.date(2026, 10, 18)     # the rest carried on
+    with pytest.raises(RuntimeError, match="adausd is no longer in Bitstamp's list of pairs"):
+        run(conn, store, FakeBitstamp(whole_list, later + dt.timedelta(days=1), delisted={"adausd"}))
+    conn.rollback()
+    assert stored(conn, "btcusd")[-1]["day"] == dt.date(2026, 10, 19)     # still stored before the run failed
+
+
+@pytest.mark.db
+def test_a_new_listing_with_no_complete_day_yet_is_a_note_not_a_failure(conn, store, whole_list):
+    whole_list["zzzusd"] = dt.date(2026, 10, 18)                           # listed today: no finished day yet
+    result = run(conn, store, FakeBitstamp(whole_list, dt.datetime(2026, 10, 18, 0, 20, tzinfo=UTC)))
+    assert "zzzusd: listed, but no complete day yet" in result.message

@@ -4,7 +4,9 @@
 each day from that coin's daily closes in US dollars. Each line is a standard, published measure; none is a signal or a forecast.
 Every value for a day uses closes up to that day only, so a value never changes once it is published.
 
-**Inputs.** Daily closes (the last trade of each UTC day) for each coin against the US dollar.
+**Inputs.** Daily closes (the last trade of each UTC day) for each coin against the US dollar. **Which coins:** every
+coin in the chart library's deep coverage (`crypto_universe`): the ten core coins, and any coin that has ranked among
+the 25 most traded on a month-end. A coin once covered stays covered, with its whole history (decision 0028).
 
 ## Long averages
 

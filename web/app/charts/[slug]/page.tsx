@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 
 import ModelFooter from "@/components/ModelFooter";
 import { DATA_COST, chartBySlug, chartTier, isLive } from "@/lib/chart-catalogue";
-import { CRYPTO_ASSETS, assetBySlug } from "@/lib/crypto-display";
+import { CRYPTO_ASSETS, type CryptoAsset, assetByPair, assetBySlug } from "@/lib/crypto-display";
+import { deepPairs } from "@/lib/data/crypto";
 import { decodeSegment } from "@/lib/params";
 import { getViewer } from "@/lib/viewer";
 
@@ -26,14 +27,20 @@ export default async function ChartPage({ params, searchParams }: {
   const spec = chartBySlug(decodeSegment((await params).slug));
   if (!spec) notFound();
   const [t, viewer, query] = await Promise.all([getTranslations(), getViewer(), searchParams]);
-  const choices = spec.assets === "usd" ? CRYPTO_ASSETS.filter((a) => a.quote === "USD")
-    : spec.assets === "alts" ? CRYPTO_ASSETS.filter((a) => a.quote === "USD" && a.slug !== "btc")
+  // The coins this chart can show: every coin in the chart library's deep coverage (crypto_universe), bitcoin first,
+  // then by name; the core coins if the coverage has not been computed yet.
+  const deep = spec.assets === "usd" || spec.assets === "alts" ? await deepPairs(viewer) : null;
+  const covered = (deep?.access.allowed && deep.data?.length ? deep.data.map((p) => assetByPair(p)).filter((a): a is CryptoAsset => !!a)
+    : CRYPTO_ASSETS).filter((a) => a.quote === "USD" && a.kind === "coin")
+    .sort((a, b) => Number(b.slug === "btc") - Number(a.slug === "btc") || a.name.localeCompare(b.name));
+  const choices = spec.assets === "usd" ? covered
+    : spec.assets === "alts" ? covered.filter((a) => a.slug !== "btc")
     : spec.assets === "btc" ? CRYPTO_ASSETS.filter((a) => a.slug === "btc") : [];
   const asked = typeof query.asset === "string" ? assetBySlug(query.asset) : undefined;
   const asset = choices.find((a) => a.slug === asked?.slug) ?? choices[0];
   const tier = chartTier(spec);
   const k = (part: string) => `charts.items.${spec.slug}.${part}` as never;
-  const name = asset ? t(`crypto.assets.${asset.slug}` as never) : "";
+  const name = asset ? asset.name : "";
 
   return (
     <>

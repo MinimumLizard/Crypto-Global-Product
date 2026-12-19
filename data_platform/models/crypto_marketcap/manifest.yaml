@@ -1,0 +1,53 @@
+name: crypto_marketcap
+market: crypto
+title_key: models.crypto_marketcap.title
+summary_key: models.crypto_marketcap.summary
+disclaimer_key: crypto_risk
+requires_datasets:
+  - crypto.market_snapshot
+  - crypto.asset_register
+  - crypto.ohlc_daily
+outputs:
+  - models.crypto_marketcap_daily
+  - models.crypto_market_totals
+  - models.crypto_sector_caps
+versions:
+  - method_version: "1.0.0"
+    status: current
+    parameters:
+      quote: usd                       # a coin is linked to the Bitstamp pair <symbol>usd ...
+      pair_fresh_days: 7               # ... if that pair had a candle in the 7 days up to the snapshot's day
+      # A coin the coin register does not name gets its sector from CoinMarketCap's tags: the first rule whose tag the
+      # coin carries, in this order. Stablecoins and tokens pegged to a commodity are recognised first.
+      stablecoin_tags: [stablecoin, usd-stablecoin, eur-stablecoin, fiat-stablecoin, asset-backed-stablecoin,
+                        algorithmic-stablecoin, fiat-backed-stablecoin]
+      pegged_tags: [tokenized-gold, tokenized-commodities, commodity-backed]
+      tag_sectors:
+        - [memes, meme]
+        - [ai-big-data, ai]
+        - [ai-agents, ai]
+        - [artificial-intelligence, ai]
+        - [privacy, privacy]
+        - [centralized-exchange, exchange]
+        - [exchange-based-tokens, exchange]
+        - [real-world-assets, rwa]
+        - [tokenized-stock, rwa]
+        - [layer-2, scaling]
+        - [rollups, scaling]
+        - [gaming, gaming]
+        - [metaverse, gaming]
+        - [collectibles-nfts, gaming]
+        - [fan-token, gaming]
+        - [oracles, infrastructure]
+        - [storage, infrastructure]
+        - [interoperability, infrastructure]
+        - [data-availability, infrastructure]
+        - [depin, infrastructure]
+        - [defi, defi]
+        - [decentralized-exchange-dex-token, defi]
+        - [lending-borowing, defi]
+        - [liquid-staking-derivatives, defi]
+        - [derivatives, defi]
+        - [payments, payments]
+        - [layer-1, platforms]
+        - [smart-contracts, platforms]

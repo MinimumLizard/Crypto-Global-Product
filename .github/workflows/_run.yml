@@ -46,6 +46,7 @@ jobs:
       SECONDARY_S3_ACCESS_KEY_ID: ${{ secrets.SECONDARY_S3_ACCESS_KEY_ID }}
       SECONDARY_S3_SECRET_ACCESS_KEY: ${{ secrets.SECONDARY_S3_SECRET_ACCESS_KEY }}
       HEALTHCHECKS_BASE_URL: ${{ secrets.HEALTHCHECKS_BASE_URL }}
+      COINMARKETCAP_API_KEY: ${{ secrets.COINMARKETCAP_API_KEY }}   # only the coinmarketcap_basic collector reads it
     steps:
       - name: Configured?
         id: cfg

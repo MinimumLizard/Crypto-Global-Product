@@ -10,8 +10,9 @@ import PreviewNote from "@/components/PreviewNote";
 import Sparkline from "@/components/Sparkline";
 import Term from "@/components/Term";
 import { lineOption, weeklyPoints } from "@/lib/charts";
-import { CRYPTO_ASSETS, assetByPair, price } from "@/lib/crypto-display";
-import { type MarketDay, cryptoCycle, cryptoHistory, cryptoOverview } from "@/lib/data/crypto";
+import { price } from "@/lib/crypto-display";
+import { cryptoCycle, cryptoHistory, cryptoOverview, cryptoUniverse } from "@/lib/data/crypto";
+import { type MarketRow, board } from "@/lib/markets";
 import { date, pct, percent, tone } from "@/lib/format";
 import { LESSONS } from "@/lib/lessons";
 import { PATHS } from "@/lib/onboarding";
@@ -26,23 +27,24 @@ export const dynamic = "force-dynamic";
 // next (hard rule 3).
 export default async function Home() {
   const [t, viewer] = await Promise.all([getTranslations(), getViewer()]);
-  const [overview, btc, cycle] = await Promise.all([
+  const [overview, universe, btc, cycle] = await Promise.all([
     cryptoOverview(viewer),
+    cryptoUniverse(viewer),
     cryptoHistory(viewer, "btcusd"),
     cryptoCycle(viewer, "btcusd", { history: false }),
   ]);
-  const order = (pair: string) => CRYPTO_ASSETS.findIndex((a) => a.pair === pair);
-  const latest = [...(overview.data?.latest ?? [])].filter((r) => assetByPair(r.pair)).sort((a, b) => order(a.pair) - order(b.pair));
-  const name = (pair: string) => t(`crypto.assets.${assetByPair(pair)!.slug}` as never);
+  // The ten most traded listed coins (the full list, with sectors, is on /crypto).
+  const listed = board(overview.data?.latest ?? [], universe.access.allowed ? universe.data?.pairs ?? null : null).listed;
+  const latest = listed.slice(0, 10);
   const day = overview.data?.day ?? null;
   const btcDay = latest.find((r) => r.pair === "btcusd");
   const level = cycle.data?.daily[cycle.data.daily.length - 1];
   const below = (fraction: number) => percent(Math.abs(fraction) * 100, 1);
 
   // The day in plain sentences: closes, the change on the day and the distance from the highest close.
-  const usd = latest.filter((r) => assetByPair(r.pair)?.quote === "USD" && r.ret_1d != null);
-  const sentence = (r: MarketDay) => {
-    const facts = { name: name(r.pair), price: price(r.close), change: pct(r.ret_1d) };
+  const usd = listed.filter((r) => r.ret_1d != null);
+  const sentence = (r: MarketRow) => {
+    const facts = { name: r.asset.name, price: price(r.close), change: pct(r.ret_1d) };
     return r.drawdown < 0 ? t("home.briefAsset", { ...facts, below: below(r.drawdown) }) : t("home.briefAssetHigh", facts);
   };
   const brief = [
@@ -105,11 +107,11 @@ export default async function Home() {
             </thead>
             <tbody>
               {latest.map((r) => {
-                const asset = assetByPair(r.pair)!;
+                const { asset } = r;
                 return (
                   <tr key={r.pair}>
                     <td>
-                      <Link className="sym" href={`/crypto/${asset.slug}`}>{name(r.pair)}</Link>
+                      <Link className="sym" href={`/crypto/${asset.slug}`}>{asset.name}</Link>
                       <span className="sub">{asset.label}</span>
                     </td>
                     <td className="num">{price(r.close, asset.quote)}</td>
@@ -117,7 +119,7 @@ export default async function Home() {
                     <td className={`num hide-sm ${tone(r.ret_1y)}`}>{pct(r.ret_1y)}</td>
                     <td className="num hide-sm">{r.drawdown < 0 ? below(r.drawdown) : t("home.atHighShort")}</td>
                     <td className="spark-col">
-                      <Sparkline values={overview.data?.recent[r.pair] ?? []} label={`${name(r.pair)}, ${t("home.trend90")}`} />
+                      <Sparkline values={overview.data?.recent[r.pair] ?? []} label={`${asset.name}, ${t("home.trend90")}`} />
                     </td>
                   </tr>
                 );

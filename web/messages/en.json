@@ -139,6 +139,14 @@
       "title": "Crypto prices, returns and drawdowns",
       "summary": "Daily closing prices in US dollars for bitcoin, ether and other large crypto-assets, with returns, the fall from the highest close and realised volatility."
     },
+    "crypto_universe": {
+      "title": "Which coins are listed",
+      "summary": "Every coin Bitstamp prices in US dollars, how much of it changes hands each day, and whether it trades enough to be listed beside the others."
+    },
+    "crypto_marketcap": {
+      "title": "The whole market by size",
+      "summary": "The 1,000 largest crypto-assets by market capitalisation each day, with each coin's share of the total, its sector, and the sizes of bitcoin, stablecoins and every sector."
+    },
     "crypto_cycle": {
       "title": "Crypto cycles and long averages",
       "summary": "Long moving averages, the Pi cycle lines and the days they crossed, the bitcoin halvings, each cycle's peak and low, and monthly returns."
@@ -254,6 +262,16 @@
         "name": "Mayer multiple",
         "short": "The price divided by its 200-day average.",
         "long": "1.5 means the price is 50% above its 200-day average; 0.8 means 20% below. It describes how far the price has moved from its recent average, nothing more."
+      },
+      "liquidityRank": {
+        "name": "Rank by trading",
+        "short": "A coin's place in the list of coins, ordered by how many dollars of it change hands on a typical day.",
+        "long": "We rank listed coins by the median of the last 30 days' trading on Bitstamp, valued in US dollars. 1 is the most traded. It measures how busy a market is on our price source, not how large or how good a coin is: a coin can trade heavily elsewhere and little on Bitstamp."
+      },
+      "dollarVolume": {
+        "name": "Trading volume in dollars",
+        "short": "How many dollars' worth of a coin changed hands in a day.",
+        "long": "The day's volume (the number of coins traded) times its closing price. We show the median of the last 30 days, so one unusually busy day does not make a quiet market look busy. A coin needs about $10,000 on a typical day to be listed with the others."
       }
     },
     "lessonN": "Lesson {n}",
@@ -313,7 +331,7 @@
     "crypto": {
       "preheader": "Bitcoin {btc} and ether {eth} over the week to {date}.",
       "numbers": "The week in numbers",
-      "intro": "Change in each closing price over the seven UTC days to the last close, and how far each sits below its highest close.",
+      "intro": "The ten most traded coins on our price source, and ether in bitcoin: the change in each closing price over the seven UTC days to the last close, how far each sits below its highest close, and how many dollars of it change hands on a typical day.",
       "asset": "Asset",
       "close": "Close",
       "week": "7 days",
@@ -339,7 +357,8 @@
       "libraryLocked": "The chart library (long averages, momentum, returns and risk for every coin) is part of the Charts plan.",
       "network": "The Bitcoin network",
       "networkIntro": "Read from the Bitcoin network itself, on the last complete day.",
-      "networkLocked": "Bitcoin's supply, issuance, mining and the halving countdown are part of the Charts plan."
+      "networkLocked": "Bitcoin's supply, issuance, mining and the halving countdown are part of the Charts plan.",
+      "traded": "Traded, typical day"
     }
   },
   "crypto": {
@@ -369,19 +388,61 @@
     "drawdown": "From the high",
     "vol30": "Volatility, 30 days",
     "details": "Details",
-    "assets": {
-      "btc": "Bitcoin",
-      "eth": "Ether",
-      "xrp": "XRP",
-      "ltc": "Litecoin",
-      "sol": "Solana",
-      "ada": "Cardano",
-      "link": "Chainlink",
-      "doge": "Dogecoin",
-      "avax": "Avalanche",
-      "dot": "Polkadot",
-      "ethbtc": "Ether in bitcoin"
-    }
+    "sectors": {
+      "payments": {
+        "name": "Payments",
+        "about": "Networks built mainly to send and store value."
+      },
+      "platforms": {
+        "name": "Smart-contract platforms",
+        "about": "Base networks (layer 1) that run other people's programs and tokens."
+      },
+      "scaling": {
+        "name": "Scaling networks",
+        "about": "Networks (layer 2) that process transactions faster and settle them on a base network."
+      },
+      "defi": {
+        "name": "Decentralised finance",
+        "about": "Lending, trading, staking and derivatives run by code rather than a company."
+      },
+      "infrastructure": {
+        "name": "Data and infrastructure",
+        "about": "Price feeds, storage, indexing, bridges and other services other networks rely on."
+      },
+      "ai": {
+        "name": "Artificial intelligence",
+        "about": "Networks for computing power, data and AI agents."
+      },
+      "gaming": {
+        "name": "Gaming and NFTs",
+        "about": "Games, virtual worlds, collectibles and fan tokens."
+      },
+      "meme": {
+        "name": "Meme coins",
+        "about": "Coins that began as a joke or a community mascot, usually with no product behind them."
+      },
+      "exchange": {
+        "name": "Exchange tokens",
+        "about": "Tokens issued by a trading venue."
+      },
+      "privacy": {
+        "name": "Privacy coins",
+        "about": "Coins designed to hide who pays whom."
+      },
+      "rwa": {
+        "name": "Real-world assets",
+        "about": "Tokens that represent something outside crypto, such as bonds or gold."
+      },
+      "stablecoins": {
+        "name": "Stablecoins",
+        "about": "Tokens built to track a government currency."
+      },
+      "other": {
+        "name": "Other",
+        "about": "Coins we have not described yet."
+      }
+    },
+    "inBitcoinName": "{name} in bitcoin"
   },
   "cryptoAsset": {
     "pairLine": "{pair} on Bitstamp · history from {date}",
@@ -1441,7 +1502,7 @@
   },
   "markets": {
     "inBitcoin": "Priced in bitcoin instead of dollars:",
-    "tableTitle": "All coins",
+    "tableTitle": "Listed coins",
     "price": "Price",
     "fromHigh": "From the high",
     "vol30": "Volatility, 30 days",
@@ -1455,7 +1516,34 @@
     "losers1d": "Biggest falls today",
     "gainers7d": "Biggest rises this week",
     "losers7d": "Biggest falls this week",
-    "none": "No coin in this period."
+    "none": "No coin in this period.",
+    "tableCount": "{n} coins, most traded first",
+    "traded": "Traded, typical day",
+    "sectorFilter": "Show one sector",
+    "allSectors": "All sectors",
+    "breadth": "{up} of {total} listed coins rose on the day, {down} fell.",
+    "sectorsTitle": "Sectors",
+    "sectorsIntro": "The listed coins grouped by what their network or project mainly does. Each figure is the middle coin's change, so one coin's jump does not speak for its sector.",
+    "sectorCoins": "{n, plural, one {# coin} other {# coins}}",
+    "sectorUp": "{up} of {n} rose today",
+    "sectorMedian": "Middle coin",
+    "sectorLargest": "Most traded: {name}",
+    "sectorSee": "See its coins",
+    "showing": "Showing the {sector} sector: {n, plural, one {# coin} other {# coins}}.",
+    "showAll": "Show every sector",
+    "thinTitle": "Traded too thinly to list ({n})",
+    "thinIntro": "These coins are priced on Bitstamp too, but they trade too little, or too seldom, or too recently, for their daily changes to compare with the coins above. With a few hundred dollars changing hands, one order can move a price a long way.",
+    "reason": "Why",
+    "reason_short_history": "Listed less than a month ago",
+    "reason_inactive": "Traded on fewer than 20 of the last 30 days",
+    "reason_thin": "A typical day sees under $10,000 change hands",
+    "peggedTitle": "Stablecoins and gold tokens",
+    "peggedIntro": "Tokens built to track something else: a stablecoin tracks a currency, a gold token tracks gold. Their price is meant not to move, so they are listed apart. The distance from $1 shows how closely a dollar stablecoin keeps its peg.",
+    "fromPeg": "From $1",
+    "unranked": "Coins are listed in the order of the ten best-known coins until the daily ranking has been computed.",
+    "coverage": "We cover every coin Bitstamp prices in US dollars: {listed} listed here, {thin} traded too thinly, {pegged} stablecoins and gold tokens. Bitstamp adds and removes coins over time; so do we, automatically.",
+    "sectorBig": "The large figure in each box is the middle coin's change over 7 days. Choose a sector to list its coins.",
+    "marketCap": "Market cap"
   },
   "portfolio": {
     "title": "My coins",
@@ -1502,6 +1590,47 @@
     "firstClose": "First close in our data",
     "daysSinceAth": "Days since the highest close",
     "chartsTitle": "Every chart for {name}",
-    "chartsIntro": "The chart library's charts that cover {name}. Charts marked with a plan need that plan."
+    "chartsIntro": "The chart library's charts that cover {name}. Charts marked with a plan need that plan.",
+    "sector": "Sector",
+    "rank": "Rank by trading",
+    "rankValue": "{rank} of {total} listed coins",
+    "traded": "Traded on a typical day (median of 30)",
+    "status": "Listing",
+    "listed": "Listed",
+    "notListed": "Not listed: {reason}",
+    "pegged": "Listed apart (a stablecoin or pegged token)",
+    "notDeep": "The chart library covers the most traded coins in full. {name} is not among them yet: it joins once it ranks in the top {top} at a month's end, and stays from then on.",
+    "deepSince": "In the chart library since {date}."
+  },
+  "wholeMarket": {
+    "title": "The whole crypto market",
+    "intro": "Every large crypto-asset, not only the ones our price history covers: the 1,000 largest coins by market capitalisation, how the market divides between bitcoin, stablecoins and each sector, and each coin's size.",
+    "notYet": "Market capitalisation figures for the whole market are not available yet. Our price history covers every coin Bitstamp prices in US dollars.",
+    "seeCovered": "See the coins we cover",
+    "total": "Total market capitalisation",
+    "coins": "across the {n, number} largest coins",
+    "btcShare": "Bitcoin's share",
+    "ethShare": "Ether's share: {pct}",
+    "stableShare": "Stablecoins' share",
+    "top10": "The ten largest coins: {pct}",
+    "volume": "Traded in 24 hours",
+    "volumeSub": "across the exchanges CoinMarketCap follows",
+    "historyChart": "Total market capitalisation of the largest coins, each day since our first snapshot (US dollars)",
+    "sectorsTitle": "Sectors by size",
+    "sectorsIntro": "How the market divides between sectors. A sector's change weights each coin by its size, so the largest coins move it most.",
+    "coinsCol": "Coins",
+    "capCol": "Market cap",
+    "shareCol": "Share",
+    "volCol": "Volume, 24 hours",
+    "supplyCol": "Coins in circulation",
+    "d1": "24 hours",
+    "coinsTitle": "Every coin by size",
+    "showing": "The largest {n, number} of {total, number}",
+    "history": "price history here",
+    "showMore": "Show the largest {n, number}",
+    "showAll": "Show all {n, number}",
+    "attribution": "Data provided by CoinMarketCap.com: prices are averages across exchanges, taken shortly after 00:00 UTC, so they differ a little from the Bitstamp closes on the rest of this site.",
+    "link": "The whole market by size",
+    "line": "The whole market: {cap} across the {n, number} largest coins, {btc} of it bitcoin."
   }
 }

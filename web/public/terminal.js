@@ -66,17 +66,19 @@
       q = q.toLowerCase().replace(/^\s+|\s+$/g, "");
       var only = document.querySelector('[data-watch-only="' + id + '"]');
       var onlyOn = only && only.checked;
+      var sector = (document.querySelector('[data-sector-filter="' + id + '"]') || {}).value || "";
       all("tbody tr", table).forEach(function (tr) {
         var text = tr.getAttribute("data-search") || "";
         var slug = tr.getAttribute("data-slug");
-        tr.hidden = (q && text.indexOf(q) < 0) || (onlyOn && w.indexOf(slug) < 0);
+        tr.hidden = (q && text.indexOf(q) < 0) || (onlyOn && w.indexOf(slug) < 0) ||
+          (sector && tr.getAttribute("data-sector") !== sector);
       });
     });
   }
   // Listeners sit on the document (not on the elements), so they keep working if the page's own code redraws part
   // of it.
   document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-filter]")) filterTables(); });
-  document.addEventListener("change", function (e) { if (e.target.matches && e.target.matches("[data-watch-only]")) filterTables(); });
+  document.addEventListener("change", function (e) { if (e.target.matches && e.target.matches("[data-watch-only], [data-sector-filter]")) filterTables(); });
   function sortBy(th) {
     var table = th.closest("table");
     var col = Number(th.getAttribute("data-col"));

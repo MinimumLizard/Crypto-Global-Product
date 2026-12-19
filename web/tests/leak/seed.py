@@ -55,7 +55,31 @@ def seed(conn) -> dict:
     put("crypto_market", "models.crypto_market_daily", [
         {"pair": "btcusd", **market(d, c)} for d, c in ((OLD, 66666.21), (MID, 67676.21), (NEW, 77777.31))] + [
         {"pair": "ethusd", **market(d, c)} for d, c in ((OLD, 2222.41), (NEW, 2323.41))] + [
-        {"pair": "ethbtc", **market(d, c)} for d, c in ((OLD, 0.031113), (NEW, 0.032223))])
+        {"pair": "ethbtc", **market(d, c)} for d, c in ((OLD, 0.031113), (NEW, 0.032223))] + [
+        {"pair": "solusd", **market(d, c)} for d, c in ((OLD, 141.51), (NEW, 151.61))])
+    # The coin universe (free): which coins are listed, their rank by trading and the chart library's coverage.
+    # SOL's 30-day median dollar volume is the marker; SOL is listed but not (yet) in deep coverage.
+    def universe(pair, day, rank, med, deep):
+        return {"pair": pair, "day": day, "close": 1.0, "dollar_volume": med, "med_dollar_volume_30d": med,
+                "active_days_30d": 30, "history_days": 900, "eligible": True, "reason": None, "liquidity_rank": rank,
+                "deep": deep, "deep_since": "2022-08-31" if deep else None}
+    put("crypto_universe", "models.crypto_universe_daily", [
+        universe(pair, d, rank, med, deep) for d in (OLD, NEW)
+        for pair, rank, med, deep in (("btcusd", 1, 9.0e8, True), ("ethusd", 2, 3.0e8, True), ("solusd", 3, 81234567.0, False))])
+    # The whole market by size (free, from CoinMarketCap): the day's total is the marker.
+    put("crypto_marketcap", "models.crypto_market_totals", [
+        {"day": d, "coins": 1000, "total_market_cap": cap, "total_volume_24h": 1.0e11, "btc_share": 0.58,
+         "eth_share": 0.12, "stablecoin_share": 0.08, "top10_share": 0.85}
+        for d, cap in ((OLD, 3.1e12), (NEW, 3210987654321.0))])
+    put("crypto_marketcap", "models.crypto_sector_caps", [
+        {"day": NEW, "sector": "payments", "coins": 12, "market_cap": 2.0e12, "share": 0.62, "ret_24h": 0.01, "ret_7d": 0.02}])
+    put("crypto_marketcap", "models.crypto_marketcap_daily", [
+        {"cmc_id": 1, "day": NEW, "rank": 1, "symbol": "BTC", "name": "Bitcoin", "sector": "payments", "kind": "coin",
+         "price": 77700.0, "market_cap": 1.55e12, "share": 0.58, "fully_diluted_market_cap": 1.63e12, "volume_24h": 3.0e10,
+         "circulating_supply": 19.9e6, "max_supply": 21e6, "ret_24h": 0.01, "ret_7d": 0.02, "ret_30d": 0.03, "pair": "btcusd"},
+        {"cmc_id": 5426, "day": NEW, "rank": 2, "symbol": "SOL", "name": "Solana", "sector": "platforms", "kind": "coin",
+         "price": 151.0, "market_cap": 8.1e10, "share": 0.025, "fully_diluted_market_cap": 9.0e10, "volume_24h": 4.0e9,
+         "circulating_supply": 5.4e8, "max_supply": None, "ret_24h": 0.01, "ret_7d": 0.02, "ret_30d": 0.03, "pair": "solusd"}])
     put("crypto_cycle", "models.crypto_cycle_daily", [
         {"pair": "btcusd", "day": d, "close": c, "sma_50": 70000.0, "sma_200": 71000.0, "mayer": 1.1, "sma_200w": w,
          "sma_200w_chg_4w": 0.02, "sma_20w": 72000.0, "ema_21w": 73000.0, "dist_20w": 0.05, "last_halving": "2024-04-20",
@@ -97,6 +121,8 @@ def seed(conn) -> dict:
         "recent_window": {},
         "models": {
             "crypto_market": {"new": {"api": ["77777.31"], "page": ["$77,777.31"]}, "old": {"api": [], "page": []}},
+            "crypto_universe": {"new": {"api": ["81234567"], "page": ["$81.2M"]}, "old": {"api": [], "page": []}},
+            "crypto_marketcap": {"new": {"api": ["3210987654321"], "page": ["$3.21T"]}, "old": {"api": [], "page": []}},
             "crypto_cycle": {"new": {"api": ["55555.17", "63636.11"], "page": ["$55,555.17"]},
                              "mid": {"api": ["44444.13", "62626.11"], "page": ["$44,444.13"]},
                              "old": {"api": ["33333.19", "61616.11"], "page": ["$33,333.19"]}},
@@ -115,6 +141,8 @@ def seed(conn) -> dict:
         # the weekly e-mail (as /email/crypto shows it): each tier's figures, and no delayed preview in an e-mail.
         # The first value is the one a subscriber with the tier sees; the rest must never appear.
         "email": {"crypto_market": ["$77,777.31"],
+                  "crypto_universe": ["$81.2M"],
+                  "crypto_marketcap": ["$3.21T"],
                   "crypto_cycle": ["$55,555.17", "$44,444.13", "$33,333.19"],
                   "crypto_trend_bands": ["$123,456.78", "$98,765.43"],
                   "crypto_charts": ["$45,454.21", "$43,434.19"],

@@ -22,6 +22,21 @@ export interface MarketDay {
   vol_90d: number | null;
 }
 
+export interface UniverseDay {
+  pair: string;
+  day: string;
+  close: number;
+  dollar_volume: number;
+  med_dollar_volume_30d: number | null;
+  active_days_30d: number;
+  history_days: number;
+  eligible: boolean;
+  reason: "excluded_kind" | "short_history" | "inactive" | "thin" | null;
+  liquidity_rank: number | null;
+  deep: boolean;
+  deep_since: string | null;
+}
+
 export interface CycleDay {
   pair: string;
   day: string;
@@ -118,7 +133,37 @@ export async function cryptoOverview(viewer: Viewer, date?: string): Promise<Res
       (recent[r.pair] ??= []).push(r.close);
       last[r.pair] = r;
     }
-    return { day, latest: Object.values(last), recent };
+    // Only pairs with a close on the latest day: a coin Bitstamp delisted (or whose trading paused) keeps its history
+    // but leaves the board rather than showing an old price beside today's.
+    return { day, latest: Object.values(last).filter((r) => r.day === day), recent };
+  });
+}
+
+/** Every collected dollar pair on the latest day (on or before `date`): how much it trades, whether it is listed, its
+ * rank and whether the chart library covers it. Keyed by pair. */
+export async function cryptoUniverse(viewer: Viewer, date?: string): Promise<Result<{ day: string | null; pairs: Record<string, UniverseDay> }>> {
+  return withModel(viewer, "crypto_universe", async (g) => {
+    const day = await latestDay(g, "models.crypto_universe_daily", null, cappedDate(g, date));
+    if (!day) return { day: null, pairs: {} };
+    const rows = await readOutput<UniverseDay>(g, "models.crypto_universe_daily", { where: "day = ?", params: [day] });
+    return { day, pairs: Object.fromEntries(rows.map((r) => [r.pair, r])) };
+  });
+}
+
+/** One pair's latest universe row (its listing, rank and coverage), or null if it has none. */
+export async function cryptoUniversePair(viewer: Viewer, pair: string): Promise<Result<UniverseDay | null>> {
+  return withModel(viewer, "crypto_universe", async (g) => {
+    const rows = await readOutput<UniverseDay>(g, "models.crypto_universe_daily", { where: "pair = ?", params: [pair], orderBy: "day desc", limit: 1 });
+    return rows[0] ?? null;
+  });
+}
+
+/** The coins the chart library covers (deep coverage). Coverage never ends, so each covered coin has exactly one row
+ * on the day it began (deep_since); a coin delisted since is still covered. */
+export async function deepPairs(viewer: Viewer): Promise<Result<string[]>> {
+  return withModel(viewer, "crypto_universe", async (g) => {
+    const rows = await readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "deep and day = deep_since", orderBy: "pair" });
+    return rows.map((r) => r.pair);
   });
 }
 
@@ -158,5 +203,75 @@ export async function cryptoTrend(viewer: Viewer, pair: string, opts: { date?: s
       ? { where: "pair = ? and day = ?", params: [pair, day], orderBy: "fit" }
       : { where: "pair = ? and day <= ?", params: [pair, day], orderBy: "fit, day" });
     return { day, rows };
+  });
+}
+
+export interface MarketCapCoin {
+  cmc_id: number;
+  day: string;
+  rank: number;
+  symbol: string;
+  name: string;
+  sector: string;
+  kind: "coin" | "stablecoin" | "pegged";
+  price: number;
+  market_cap: number | null;
+  share: number | null;
+  fully_diluted_market_cap: number | null;
+  volume_24h: number | null;
+  circulating_supply: number | null;
+  max_supply: number | null;
+  ret_24h: number | null;
+  ret_7d: number | null;
+  ret_30d: number | null;
+  pair: string | null;
+}
+
+export interface MarketTotals {
+  day: string;
+  coins: number;
+  total_market_cap: number;
+  total_volume_24h: number;
+  btc_share: number | null;
+  eth_share: number | null;
+  stablecoin_share: number | null;
+  top10_share: number | null;
+}
+
+export interface SectorCap {
+  day: string;
+  sector: string;
+  coins: number;
+  market_cap: number;
+  share: number;
+  ret_24h: number | null;
+  ret_7d: number | null;
+}
+
+/** The whole market on the latest snapshot day: totals, sectors by size, and the largest `limit` coins (all if
+ * omitted). Empty until CoinMarketCap's collector is switched on. */
+export async function cryptoMarketCaps(viewer: Viewer, opts: { limit?: number; date?: string } = {}): Promise<Result<{
+  day: string | null; totals: MarketTotals | null; sectors: SectorCap[]; coins: MarketCapCoin[]; history: MarketTotals[];
+}>> {
+  return withModel(viewer, "crypto_marketcap", async (g) => {
+    const day = await latestDay(g, "models.crypto_market_totals", null, cappedDate(g, opts.date));
+    if (!day) return { day: null, totals: null, sectors: [], coins: [], history: [] };
+    const [totals, sectors, coins, history] = await Promise.all([
+      readOutput<MarketTotals>(g, "models.crypto_market_totals", { where: "day = ?", params: [day] }),
+      readOutput<SectorCap>(g, "models.crypto_sector_caps", { where: "day = ?", params: [day], orderBy: "market_cap desc" }),
+      readOutput<MarketCapCoin>(g, "models.crypto_marketcap_daily", { where: "day = ?", params: [day], orderBy: "rank", limit: opts.limit ?? 1000 }),
+      readOutput<MarketTotals>(g, "models.crypto_market_totals", { where: "day <= ?", params: [day], orderBy: "day" }),
+    ]);
+    return { day, totals: totals[0] ?? null, sectors, coins, history };
+  });
+}
+
+/** The latest market capitalisation of every coin that has a Bitstamp pair, keyed by pair (for the markets table). */
+export async function cryptoPairCaps(viewer: Viewer): Promise<Result<Record<string, MarketCapCoin>>> {
+  return withModel(viewer, "crypto_marketcap", async (g) => {
+    const day = await latestDay(g, "models.crypto_market_totals", null, cappedDate(g, undefined));
+    if (!day) return {};
+    const rows = await readOutput<MarketCapCoin>(g, "models.crypto_marketcap_daily", { where: "day = ? and pair is not null", params: [day] });
+    return Object.fromEntries(rows.map((r) => [r.pair!, r]));
   });
 }

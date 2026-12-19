@@ -261,7 +261,7 @@ export async function chartBody(slug: string, ctx: Ctx): Promise<React.ReactNode
       const series = usd.map((a, i) => {
         const h = all[i].data!;
         const first = h[0]?.close;
-        return { name: t(`crypto.assets.${a.slug}` as never), rows: h, first };
+        return { name: a.name, rows: h, first };
       }).filter((s) => s.first);
       return (
         <>

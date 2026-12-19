@@ -162,10 +162,15 @@ coinmarketcap_basic:
     url: https://pro.coinmarketcap.com/user-agreement-commercial/
     checked: 2026-10-21
     attribution: "Data provided by CoinMarketCap.com"
-  datasets: []
+  datasets: [crypto.market_snapshot]
   notes: >-
     The no-cost start (plan §12.6): today's prices and short-run changes on the public site until revenue pays for
-    a long history (Bitstamp's licence or CoinMarketCap Startup).
+    a long history (Bitstamp's licence or CoinMarketCap Startup). Built on 2026-12-19 (decision 0028):
+    data_platform/collectors/coinmarketcap reads the 1,000 largest coins once a day (5 of the plan's 10,000 monthly
+    credits a day) into crypto.market_snapshot, and the model crypto_marketcap shows the whole market by size. To
+    switch it on: create the free key, add it as the repository secret COINMARKETCAP_API_KEY, get CoinMarketCap's
+    written answer on keeping a daily history (letter in docs/letters/data-permission-requests.md), then set
+    enabled: true. Credit "Data provided by CoinMarketCap.com" beside the data (the site does).
 
 alternative_me_fng:
   name: alternative.me Crypto Fear & Greed Index

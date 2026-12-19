@@ -24,6 +24,7 @@ USER_FACING = [
     "data_platform/models/*/manifest.yaml",
     "data_platform/models/*/METHOD.md",
     "compliance/disclaimers.yaml",
+    "config/crypto_assets.yaml",          # coin names and sectors, shown on every coin page
     # Code that produces or presents model outputs (hard rule 4 covers code and output labels, not only copy):
     "data_platform/models/*.py",
     "data_platform/models/*/*.py",

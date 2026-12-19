@@ -1,0 +1,235 @@
+# The coin register: what each crypto-asset is, in our own words (decision 0028).
+#
+# The price source decides WHICH coins the site covers: the Bitstamp collector discovers every pair Bitstamp lists in
+# US dollars each day, so a coin Bitstamp adds is collected without a code change. This file only says how a coin is
+# named and grouped. A coin that is collected but missing here is still collected and shown, under its ticker and in
+# "Other"; `python -m data_platform.core.assets unclassified` lists those so a person can add them.
+#
+# Keys are Bitstamp's base symbol in lower case (the part of the pair before "usd": `btc` for btcusd).
+#
+#   name     the coin's usual English name, as its own project writes it
+#   sector   one of the sector ids below (the site's names for them are in web/messages/en.json: crypto.sectors)
+#   kind     coin        a crypto-asset whose price floats freely (the default)
+#            stablecoin  a token meant to track a currency, such as the US dollar
+#            pegged      a token meant to track something else, such as gold
+#            fiat        a government currency (Bitstamp lists EUR/USD and GBP/USD); never collected
+#
+# Only `coin` (and coins missing from this file) enter the market table, the movers and the liquidity ranking:
+# a stablecoin's "return" is noise around its peg. Stablecoins and pegged tokens are listed on their own.
+#
+# Sector is a broad description of what the coin's network or project mainly does, not a judgement of its merits.
+# Many coins could sit in two sectors; each sits in the one its own project leads with.
+
+sectors: [payments, platforms, scaling, defi, infrastructure, ai, gaming, meme, exchange, privacy, rwa, stablecoins,
+          other]
+
+assets:
+  # --- Payments and money: networks built mainly to send value -------------------------------------------------
+  btc:   { name: Bitcoin, sector: payments }
+  ltc:   { name: Litecoin, sector: payments }
+  bch:   { name: Bitcoin Cash, sector: payments }
+  xrp:   { name: XRP, sector: payments }
+  xlm:   { name: Stellar, sector: payments }
+  xno:   { name: Nano, sector: payments }
+  kas:   { name: Kaspa, sector: payments }
+  bsv:   { name: Bitcoin SV, sector: payments }
+  hbar:  { name: Hedera, sector: payments }
+  xdc:   { name: XDC Network, sector: payments }
+  cspr:  { name: Casper, sector: platforms }
+  # --- Smart-contract platforms (layer 1) -----------------------------------------------------------------------
+  eth:   { name: Ether, sector: platforms }
+  sol:   { name: Solana, sector: platforms }
+  ada:   { name: Cardano, sector: platforms }
+  avax:  { name: Avalanche, sector: platforms }
+  dot:   { name: Polkadot, sector: platforms }
+  near:  { name: NEAR Protocol, sector: platforms }
+  algo:  { name: Algorand, sector: platforms }
+  atom:  { name: Cosmos, sector: platforms }
+  icp:   { name: Internet Computer, sector: platforms }
+  sui:   { name: Sui, sector: platforms }
+  apt:   { name: Aptos, sector: platforms }
+  trx:   { name: TRON, sector: platforms }
+  ton:   { name: Toncoin, sector: platforms }
+  xtz:   { name: Tezos, sector: platforms }
+  egld:  { name: MultiversX, sector: platforms }
+  ftm:   { name: Fantom, sector: platforms }
+  s:     { name: Sonic, sector: platforms }
+  sei:   { name: Sei, sector: platforms }
+  etc:   { name: Ethereum Classic, sector: platforms }
+  inj:   { name: Injective, sector: platforms }
+  flr:   { name: Flare, sector: platforms }
+  sgb:   { name: Songbird, sector: platforms }
+  vet:   { name: VeChain, sector: platforms }
+  eos:   { name: EOS, sector: platforms }
+  a:     { name: Vaulta, sector: platforms }
+  neo:   { name: Neo, sector: platforms }
+  kava:  { name: Kava, sector: platforms }
+  celo:  { name: Celo, sector: platforms }
+  hype:  { name: Hyperliquid, sector: defi }
+  bera:  { name: Berachain, sector: platforms }
+  kaia:  { name: Kaia, sector: platforms }
+  mina:  { name: Mina, sector: platforms }
+  qtum:  { name: Qtum, sector: platforms }
+  waves: { name: Waves, sector: platforms }
+  zil:   { name: Zilliqa, sector: platforms }
+  iota:  { name: IOTA, sector: platforms }
+  rose:  { name: Oasis, sector: platforms }
+  one:   { name: Harmony, sector: platforms }
+  # --- Scaling networks (layer 2) and their tokens --------------------------------------------------------------
+  matic: { name: Polygon (MATIC), sector: scaling }
+  pol:   { name: Polygon, sector: scaling }
+  arb:   { name: Arbitrum, sector: scaling }
+  op:    { name: Optimism, sector: scaling }
+  imx:   { name: Immutable, sector: scaling }
+  strk:  { name: Starknet, sector: scaling }
+  mnt:   { name: Mantle, sector: scaling }
+  zk:    { name: ZKsync, sector: scaling }
+  metis: { name: Metis, sector: scaling }
+  lrc:   { name: Loopring, sector: scaling }
+  skl:   { name: SKALE, sector: scaling }
+  blast: { name: Blast, sector: scaling }
+  stx:   { name: Stacks, sector: scaling }
+  cro:   { name: Cronos, sector: exchange }
+  # --- Decentralised finance (DeFi): lending, trading, staking and derivatives -------------------------------------
+  uni:   { name: Uniswap, sector: defi }
+  aave:  { name: Aave, sector: defi }
+  comp:  { name: Compound, sector: defi }
+  mkr:   { name: Maker, sector: defi }
+  sky:   { name: Sky, sector: defi }
+  crv:   { name: Curve DAO, sector: defi }
+  snx:   { name: Synthetix, sector: defi }
+  sushi: { name: SushiSwap, sector: defi }
+  yfi:   { name: yearn.finance, sector: defi }
+  ldo:   { name: Lido DAO, sector: defi }
+  1inch: { name: 1inch, sector: defi }
+  bal:   { name: Balancer, sector: defi }
+  dydx:  { name: dYdX, sector: defi }
+  gmx:   { name: GMX, sector: defi }
+  pendle: { name: Pendle, sector: defi }
+  jup:   { name: Jupiter, sector: defi }
+  ray:   { name: Raydium, sector: defi }
+  cake:  { name: PancakeSwap, sector: defi }
+  cvx:   { name: Convex Finance, sector: defi }
+  fxs:   { name: Frax Share, sector: defi }
+  frax:  { name: Frax, sector: defi }
+  ena:   { name: Ethena, sector: defi }
+  morpho: { name: Morpho, sector: defi }
+  zrx:   { name: 0x Protocol, sector: defi }
+  uma:   { name: UMA, sector: defi }
+  perp:  { name: Perpetual Protocol, sector: defi }
+  rpl:   { name: Rocket Pool, sector: defi }
+  ethfi: { name: ether.fi, sector: defi }
+  eigen: { name: EigenLayer, sector: defi }
+  jto:   { name: Jito, sector: defi }
+  kmno:  { name: Kamino, sector: defi }
+  rune:  { name: THORChain, sector: defi }
+  osmo:  { name: Osmosis, sector: defi }
+  knc:   { name: Kyber Network, sector: defi }
+  band:  { name: Band Protocol, sector: infrastructure }
+  cow:   { name: CoW Protocol, sector: defi }
+  ssv:   { name: SSV Network, sector: defi }
+  aero:  { name: Aerodrome Finance, sector: defi }
+  vvv:   { name: Venice Token, sector: ai }
+  # --- Data, storage and other infrastructure -------------------------------------------------------------------
+  link:  { name: Chainlink, sector: infrastructure }
+  grt:   { name: The Graph, sector: infrastructure }
+  fil:   { name: Filecoin, sector: infrastructure }
+  ar:    { name: Arweave, sector: infrastructure }
+  storj: { name: Storj, sector: infrastructure }
+  theta: { name: Theta Network, sector: infrastructure }
+  hnt:   { name: Helium, sector: infrastructure }
+  ankr:  { name: Ankr, sector: infrastructure }
+  api3:  { name: API3, sector: infrastructure }
+  pyth:  { name: Pyth Network, sector: infrastructure }
+  ens:   { name: Ethereum Name Service, sector: infrastructure }
+  qnt:   { name: Quant, sector: infrastructure }
+  w:     { name: Wormhole, sector: infrastructure }
+  axl:   { name: Axelar, sector: infrastructure }
+  tia:   { name: Celestia, sector: infrastructure }
+  akt:   { name: Akash Network, sector: infrastructure }
+  bat:   { name: Basic Attention Token, sector: infrastructure }
+  audio: { name: Audius, sector: infrastructure }
+  glm:   { name: Golem, sector: infrastructure }
+  lpt:   { name: Livepeer, sector: infrastructure }
+  rlc:   { name: iExec RLC, sector: infrastructure }
+  ctsi:  { name: Cartesi, sector: infrastructure }
+  coti:  { name: COTI, sector: infrastructure }
+  zro:   { name: LayerZero, sector: infrastructure }
+  trac:  { name: OriginTrail, sector: infrastructure }
+  jasmy: { name: JasmyCoin, sector: infrastructure }
+  ondo:  { name: Ondo, sector: rwa }
+  # --- Artificial intelligence: compute, data and agent networks ------------------------------------------------
+  fet:   { name: Artificial Superintelligence Alliance, sector: ai }
+  agix:  { name: SingularityNET, sector: ai }
+  ocean: { name: Ocean Protocol, sector: ai }
+  tao:   { name: Bittensor, sector: ai }
+  wld:   { name: Worldcoin, sector: ai }
+  render: { name: Render, sector: ai }
+  rndr:  { name: Render (RNDR), sector: ai }
+  virtual: { name: Virtuals Protocol, sector: ai }
+  ai16z: { name: ai16z, sector: ai }
+  # --- Gaming, NFTs and the metaverse ---------------------------------------------------------------------------
+  sand:  { name: The Sandbox, sector: gaming }
+  mana:  { name: Decentraland, sector: gaming }
+  axs:   { name: Axie Infinity, sector: gaming }
+  enj:   { name: Enjin Coin, sector: gaming }
+  gala:  { name: Gala, sector: gaming }
+  ape:   { name: ApeCoin, sector: gaming }
+  flow:  { name: Flow, sector: gaming }
+  ilv:   { name: Illuvium, sector: gaming }
+  blur:  { name: Blur, sector: gaming }
+  ron:   { name: Ronin, sector: gaming }
+  beam:  { name: Beam, sector: gaming }
+  chz:   { name: Chiliz, sector: gaming }
+  ygg:   { name: Yield Guild Games, sector: gaming }
+  gods:  { name: Gods Unchained, sector: gaming }
+  pengu: { name: Pudgy Penguins, sector: meme }
+  # --- Meme coins: coins that began as a joke or a community mascot -----------------------------------------------
+  doge:  { name: Dogecoin, sector: meme }
+  shib:  { name: Shiba Inu, sector: meme }
+  pepe:  { name: Pepe, sector: meme }
+  bonk:  { name: Bonk, sector: meme }
+  wif:   { name: dogwifhat, sector: meme }
+  floki: { name: FLOKI, sector: meme }
+  trump: { name: Official Trump, sector: meme }
+  popcat: { name: Popcat, sector: meme }
+  brett: { name: Brett, sector: meme }
+  mog:   { name: Mog Coin, sector: meme }
+  fartcoin: { name: Fartcoin, sector: meme }
+  spx:   { name: SPX6900, sector: meme }
+  mew:   { name: cat in a dogs world, sector: meme }
+  turbo: { name: Turbo, sector: meme }
+  # --- Exchange tokens: tokens issued by a trading venue ----------------------------------------------------------
+  bnb:   { name: BNB, sector: exchange }
+  okb:   { name: OKB, sector: exchange }
+  leo:   { name: UNUS SED LEO, sector: exchange }
+  kcs:   { name: KuCoin Token, sector: exchange }
+  gt:    { name: GateToken, sector: exchange }
+  ftt:   { name: FTX Token, sector: exchange }
+  # --- Privacy coins ----------------------------------------------------------------------------------------------
+  xmr:   { name: Monero, sector: privacy }
+  zec:   { name: Zcash, sector: privacy }
+  dash:  { name: Dash, sector: privacy }
+  # --- Stablecoins and pegged tokens: listed apart, never in the market table ---------------------------------------
+  usdt:  { name: Tether, sector: stablecoins, kind: stablecoin }
+  usdc:  { name: USD Coin, sector: stablecoins, kind: stablecoin }
+  dai:   { name: Dai, sector: stablecoins, kind: stablecoin }
+  usds:  { name: USDS, sector: stablecoins, kind: stablecoin }
+  pyusd: { name: PayPal USD, sector: stablecoins, kind: stablecoin }
+  rlusd: { name: Ripple USD, sector: stablecoins, kind: stablecoin }
+  usdp:  { name: Pax Dollar, sector: stablecoins, kind: stablecoin }
+  pax:   { name: Pax Dollar (PAX), sector: stablecoins, kind: stablecoin }
+  gusd:  { name: Gemini Dollar, sector: stablecoins, kind: stablecoin }
+  tusd:  { name: TrueUSD, sector: stablecoins, kind: stablecoin }
+  fdusd: { name: First Digital USD, sector: stablecoins, kind: stablecoin }
+  usde:  { name: Ethena USDe, sector: stablecoins, kind: stablecoin }
+  usd1:  { name: USD1, sector: stablecoins, kind: stablecoin }
+  eurc:  { name: Euro Coin, sector: stablecoins, kind: stablecoin }
+  eurt:  { name: Tether Euro, sector: stablecoins, kind: stablecoin }
+  eurcv: { name: EUR CoinVertible, sector: stablecoins, kind: stablecoin }
+  paxg:  { name: PAX Gold, sector: rwa, kind: pegged }
+  xaut:  { name: Tether Gold, sector: rwa, kind: pegged }
+  # --- Government currencies Bitstamp lists against the dollar (never collected) -----------------------------------
+  eur:   { name: Euro, sector: other, kind: fiat }
+  gbp:   { name: British pound, sector: other, kind: fiat }
+  chf:   { name: Swiss franc, sector: other, kind: fiat }

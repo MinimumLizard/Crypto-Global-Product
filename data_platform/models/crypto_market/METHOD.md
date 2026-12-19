@@ -2,7 +2,8 @@
 
 ## What it shows
 
-For bitcoin, ether and other large crypto-assets, priced in US dollars, and for ether priced in bitcoin (ETH/BTC):
+For every crypto-asset Bitstamp prices in US dollars (discovered from Bitstamp's own list each day; decision 0028), and
+for ether priced in bitcoin (ETH/BTC):
 each day's closing price, how much it has changed over a day, a week, a month and a year, how far it is below the
 highest close so far, how long ago that high was, and how much the price has been moving (realised volatility).
 
@@ -11,7 +12,8 @@ These are descriptions of past prices. They are not forecasts and say nothing ab
 ## Inputs
 
 Bitstamp's daily candles (`crypto.ohlc_daily`), one per pair per UTC day (00:00 to 24:00 UTC). The close is the last
-traded price of the UTC day on Bitstamp. Only finished days are stored.
+traded price of the UTC day on Bitstamp. Only finished days are stored. The ten core coins and when their Bitstamp
+history starts (every other coin starts at its own Bitstamp listing):
 
 | Pair | Bitstamp history from |
 |---|---|

@@ -220,6 +220,7 @@ td .sub { display: block; font-size: 0.8rem; color: var(--muted); white-space: n
 td a.sym { font-weight: 600; }
 table.markets td:first-child { white-space: nowrap; }
 table.markets td .sub { display: inline; margin-left: var(--s2); }
+.share-bar { display: block; height: 3px; margin-top: 4px; background: var(--accent); border-radius: 2px; opacity: .55; }
 .spark-col { width: 130px; }
 td.spark-col .spark { width: 120px; height: 26px; display: block; }
 @media (max-width: 719px) { .spark-col, .hide-sm { display: none; } }
@@ -375,6 +376,13 @@ a.chooser-option:hover { text-decoration: none; border-color: var(--accent); bac
 .table-tools { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin: var(--s2) 0 var(--s3); }
 .table-tools input[type="search"] { font: inherit; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; min-width: 240px; background: var(--surface); color: var(--text); }
 .table-tools label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 0.92rem; }
+.table-tools select { font: inherit; padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); }
+/* The sector boxes on /crypto: each is a link to its sector's coins. */
+.sector-tile { text-decoration: none; color: inherit; transition: border-color .15s; }
+.sector-tile:hover, .sector-tile:focus-visible { border-color: var(--accent); }
+.sector-tile.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.markets .sub .sector-link { color: inherit; }
+.thin-coins summary { cursor: pointer; }
 table.terminal th[data-col] { cursor: pointer; user-select: none; }
 table.terminal th[data-col]:hover { color: var(--accent); }
 table.terminal th[aria-sort="descending"]::after { content: " \2193"; }

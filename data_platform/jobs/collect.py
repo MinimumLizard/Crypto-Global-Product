@@ -16,9 +16,10 @@ from ..core.collector import run_collector
 def registry():
     from ..collectors.bitcoin_network.collector import BitcoinNetworkCollector
     from ..collectors.bitstamp.collector import BitstampCollector
+    from ..collectors.coinmarketcap.collector import CoinMarketCapCollector
 
     return {c.source_id + ("" if c.job == "collect" else f":{c.job}"): c
-            for c in (BitstampCollector, BitcoinNetworkCollector)}
+            for c in (BitstampCollector, BitcoinNetworkCollector, CoinMarketCapCollector)}
 
 
 def main(argv: list[str] | None = None) -> int:

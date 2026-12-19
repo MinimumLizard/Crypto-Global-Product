@@ -71,8 +71,11 @@ class Collector:
         self.ctx = ctx
         self.fetches = 0
 
-    def fetch(self, method: str, url: str, params: dict | None = None, *, note: str | None = None) -> Fetched:
-        response = self.ctx.http.request(method, url, params)
+    def fetch(self, method: str, url: str, params: dict | None = None, *, note: str | None = None,
+              headers: dict | None = None) -> Fetched:
+        """headers: sent but never archived or catalogued (an API key belongs here, never in params)."""
+        response = (self.ctx.http.request(method, url, params, headers=headers) if headers
+                    else self.ctx.http.request(method, url, params))
         fetch_id, digest = db.record_fetch(
             self.ctx.conn, self.ctx.store, source_id=self.source_id, method=method, url=url, params=params,
             http_status=response.status, body=response.body, content_type=response.content_type,
