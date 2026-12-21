@@ -7,9 +7,11 @@ import { getTranslations } from "next-intl/server";
 
 import { SITE_WIDE_DISCLAIMERS } from "@/components/Disclaimer";
 import { bigDollars, coinName, dollars, price } from "../crypto-display";
-import { cryptoCycle, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
+import { cryptoBreadth, cryptoCycle, cryptoEvents, cryptoMarketCaps, cryptoOverview, cryptoTrend, cryptoUniverse } from "../data/crypto";
+import { FEED_KINDS, eventName, eventText } from "../events";
+import { addDays } from "../time";
 import { board } from "../markets";
-import { chartLatest, networkLatest } from "../data/charts";
+import { chartLatest, macroLatest, networkLatest } from "../data/charts";
 import type { Viewer } from "../entitlements";
 import { date, int, num, pct, percent, ratio, tone } from "../format";
 import { registry } from "../registry";
@@ -51,6 +53,54 @@ async function cryptoSections(t: T, viewer: Viewer, links: Links): Promise<{ day
     },
     empty: t("email.noData"),
   }];
+  // The week's events across the listed coins (free, our own data): the twelve newest.
+  const events = await cryptoEvents(viewer, { since: addDays(day, -6), kinds: FEED_KINDS, limit: 12 });
+  if (events.access.allowed && !events.access.maxDate) {
+    sections.push({
+      title: t("email.crypto.events"),
+      intro: t("email.crypto.eventsIntro"),
+      lines: (events.data ?? []).map((e) => ({ label: `${date(e.day)} · ${eventName(e)}`, value: eventText(t as never, e) })),
+      empty: t("events.none"),
+      link: { label: t("email.crypto.seeMarkets"), href: `${links.site}/crypto` },
+    });
+  }
+
+  // Across the market (Charts): the latest breadth figures, never a week-old free preview in an e-mail.
+  const breadthLatest = await cryptoBreadth(viewer, { latest: true });
+  const bl = breadthLatest.access.allowed && !breadthLatest.access.maxDate ? breadthLatest.data?.[0] ?? null : null;
+  const share = (v: number | null) => percent(v == null ? null : v * 100, 0);
+  if (bl) {
+    sections.push({
+      title: t("email.crypto.breadth"), intro: t("email.crypto.breadthIntro"),
+      lines: [
+        { label: t("email.crypto.breadthCoins"), value: int(bl.coins) },
+        { label: t("email.crypto.breadthAbove200"), value: share(bl.above_200d) },
+        { label: t("email.crypto.breadthAhead"), value: share(bl.ahead_btc_90d) },
+        { label: t("email.crypto.breadthCorr"), value: num(bl.avg_corr_btc_90d, 2) },
+      ],
+      link: { label: t("email.crypto.link"), href: `${links.site}/charts/market-breadth` },
+    });
+  } else {
+    sections.push({ title: t("email.crypto.breadth"), locked: { text: t("email.crypto.breadthLocked"), cta: t("email.crypto.seePlans"), href: `${links.site}/plans`, model: "crypto_breadth" } });
+  }
+
+  // US macro (Charts): the latest figures, never a week-old free preview in an e-mail.
+  const macro = await macroLatest(viewer, ["net_liquidity", "ust_10y", "spread_10y_2y", "cpi_yoy"]);
+  const ml = macro.access.allowed && !macro.access.maxDate ? macro.data : null;
+  if (ml && ml.net_liquidity) {
+    sections.push({
+      title: t("email.crypto.macro"), intro: t("email.crypto.macroIntro"),
+      lines: [
+        { label: t("charts.macro.net"), value: bigDollars(ml.net_liquidity.value), note: t("charts.macro.weekOf", { date: date(ml.net_liquidity.day) }) },
+        { label: t("charts.macro.tenYear"), value: percent(ml.ust_10y?.value, 2) },
+        { label: t("charts.macro.lines.spread_10y_2y"), value: num(ml.spread_10y_2y?.value, 2) },
+        { label: t("charts.macro.cpi"), value: percent(ml.cpi_yoy?.value, 1) },
+      ],
+      link: { label: t("email.crypto.link"), href: `${links.site}/charts/net-liquidity` },
+    });
+  } else if (!ml) {
+    sections.push({ title: t("email.crypto.macro"), locked: { text: t("email.crypto.macroLocked"), cta: t("email.crypto.seePlans"), href: `${links.site}/plans`, model: "us_macro" } });
+  }
 
   // Plus and Pro: a subscriber below the tier gets the invitation, never the figures (and not a delayed free preview
   // either: an e-mail dated this week should not carry last week's numbers as if they were this week's).

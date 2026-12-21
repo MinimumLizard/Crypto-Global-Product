@@ -35,6 +35,7 @@ export interface UniverseDay {
   liquidity_rank: number | null;
   deep: boolean;
   deep_since: string | null;
+  listed_since: string | null;
 }
 
 export interface CycleDay {
@@ -158,12 +159,17 @@ export async function cryptoUniversePair(viewer: Viewer, pair: string): Promise<
   });
 }
 
-/** The coins the chart library covers (deep coverage). Coverage never ends, so each covered coin has exactly one row
- * on the day it began (deep_since); a coin delisted since is still covered. */
-export async function deepPairs(viewer: Viewer): Promise<Result<string[]>> {
+/** The coins the chart library covers: daily figures for deep coverage, Sunday figures for every other coin ever
+ * listed (decision 0029). Coverage never ends, so each coin has exactly one row on the day each began (deep_since,
+ * listed_since); a coin delisted since is still covered. */
+export async function chartedPairs(viewer: Viewer): Promise<Result<{ daily: string[]; weekly: string[] }>> {
   return withModel(viewer, "crypto_universe", async (g) => {
-    const rows = await readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "deep and day = deep_since", orderBy: "pair" });
-    return rows.map((r) => r.pair);
+    const [deep, listed] = await Promise.all([
+      readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "deep and day = deep_since", orderBy: "pair" }),
+      readOutput<{ pair: string }>(g, "models.crypto_universe_daily", { columns: ["pair"], where: "day = listed_since", orderBy: "pair" }),
+    ]);
+    const daily = deep.map((r) => r.pair);
+    return { daily, weekly: listed.map((r) => r.pair).filter((p) => !daily.includes(p)) };
   });
 }
 
@@ -273,5 +279,84 @@ export async function cryptoPairCaps(viewer: Viewer): Promise<Result<Record<stri
     if (!day) return {};
     const rows = await readOutput<MarketCapCoin>(g, "models.crypto_marketcap_daily", { where: "day = ? and pair is not null", params: [day] });
     return Object.fromEntries(rows.map((r) => [r.pair!, r]));
+  });
+}
+
+export type EventKind = "first_close" | "listed" | "unlisted" | "deep_coverage" | "record_close" | "big_rise" | "big_fall"
+  | "drawdown_50" | "drawdown_75" | "exchange_added" | "exchange_removed" | "halving";
+
+export interface CoinEvent {
+  pair: string;
+  day: string;
+  kind: EventKind;
+  value: number | null;
+  detail: string | null;
+}
+
+export interface RegulatorNews {
+  agency: string;
+  guid: string;
+  day: string;
+  title: string;
+  link: string;
+  pairs: string[];
+}
+
+/** Coin events, newest first: one coin's (pair), or every coin's of the given kinds since a day. */
+export async function cryptoEvents(viewer: Viewer, opts: { pair?: string; since?: string; kinds?: EventKind[]; limit?: number } = {}): Promise<Result<CoinEvent[]>> {
+  return withModel(viewer, "crypto_events", (g) => {
+    const where: string[] = [];
+    const params: unknown[] = [];
+    if (opts.pair) { where.push("pair = ?"); params.push(opts.pair); }
+    if (opts.since) { where.push("day >= ?"); params.push(opts.since); }
+    if (opts.kinds?.length) { where.push("kind = any(?)"); params.push(opts.kinds); }
+    return readOutput<CoinEvent>(g, "models.crypto_events", { where: where.join(" and ") || undefined, params, orderBy: "day desc, pair, kind", limit: opts.limit ?? 20 });
+  });
+}
+
+/** US regulators' releases about crypto-assets, newest first: those naming one coin (pair), or all. */
+export async function regulatorNews(viewer: Viewer, opts: { pair?: string; limit?: number } = {}): Promise<Result<RegulatorNews[]>> {
+  return withModel(viewer, "crypto_events", (g) =>
+    readOutput<RegulatorNews>(g, "models.crypto_regulator_news", {
+      where: opts.pair ? "? = any(pairs)" : undefined, params: opts.pair ? [opts.pair] : [], orderBy: "day desc, guid", limit: opts.limit ?? 5,
+    }));
+}
+
+export interface BreadthDay {
+  day: string;
+  coins: number;
+  above_50d: number | null;
+  n_50d: number;
+  above_200d: number | null;
+  n_200d: number;
+  up_30d: number | null;
+  n_up_30d: number;
+  ahead_btc_90d: number | null;
+  n_ahead_btc_90d: number;
+  avg_corr_btc_90d: number | null;
+}
+
+export interface SectorIndexDay { sector: string; day: string; level: number; members: number; ret_1d: number | null }
+export interface CorrelationCell { day: string; pair_a: string; pair_b: string; corr: number }
+
+/** Breadth across the listed coins, every day, or only the latest day (model crypto_breadth; a free visitor sees it a
+ * week late). */
+export async function cryptoBreadth(viewer: Viewer, opts: { latest?: boolean } = {}): Promise<Result<BreadthDay[]>> {
+  return withModel(viewer, "crypto_breadth", (g) => readOutput<BreadthDay>(g, "models.crypto_breadth_daily",
+    opts.latest ? { orderBy: "day desc", limit: 1 } : { orderBy: "day" }));
+}
+
+/** Every sector's equal-weighted index (and "all"), every day. */
+export async function sectorIndices(viewer: Viewer): Promise<Result<SectorIndexDay[]>> {
+  return withModel(viewer, "crypto_breadth", (g) =>
+    readOutput<SectorIndexDay>(g, "models.crypto_sector_index", { orderBy: "sector, day" }));
+}
+
+/** The latest Sunday's correlation table of the most traded listed coins. */
+export async function correlationTable(viewer: Viewer): Promise<Result<{ day: string | null; cells: CorrelationCell[] }>> {
+  return withModel(viewer, "crypto_breadth", async (g) => {
+    const day = await latestDay(g, "models.crypto_correlation", null);
+    if (!day) return { day: null, cells: [] };
+    return { day, cells: await readOutput<CorrelationCell>(g, "models.crypto_correlation", { where: "day = ?", params: [day] }) };
   });
 }

@@ -303,6 +303,8 @@ dl.facts dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
 .button.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
 
 /* The weekly e-mail preview */
+.coin-choice { margin: var(--s4) 0; }
+.coin-choice select { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); max-width: 100%; }
 .tabs { display: flex; gap: var(--s2); flex-wrap: wrap; margin: var(--s4) 0; }
 .tabs a { padding: var(--s1) var(--s4); border-radius: 999px; border: 1px solid var(--border); text-decoration: none; color: var(--muted); }
 .tabs a[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: #ffffff; }
@@ -435,3 +437,14 @@ button.link-button { background: none; border: 0; padding: 0; color: var(--accen
 /* Front page: continue where you left off. */
 .continue { margin: var(--s3) 0 0; padding: var(--s2) var(--s3); border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 0.95rem; }
 .continue a { font-weight: 600; }
+
+/* Coin events and regulators' releases (components/EventList.tsx): a dated list, the date in a narrow column. */
+.event-list { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s2); }
+.event-list li { display: grid; grid-template-columns: 7.5em 1fr; gap: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid var(--border); }
+.event-list .when { color: var(--muted); font-size: 0.9em; white-space: nowrap; }
+.event-list .sub { color: var(--muted); }
+@media (max-width: 520px) { .event-list li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* The correlation table (charts/correlation-table): the closer to 1 (or −1), the deeper the blue. */
+table.heat.corr td.num { background: color-mix(in srgb, var(--accent) calc(var(--corr, 0) * 45%), transparent); font-variant-numeric: tabular-nums; }
+table.heat.corr th[scope="row"] { text-align: left; white-space: nowrap; }

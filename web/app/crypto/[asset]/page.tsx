@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import AsOf from "@/components/AsOf";
 import Chart from "@/components/Chart";
 import CryptoNotice from "@/components/CryptoNotice";
+import { EventList, RegulatorList } from "@/components/EventList";
 import Locked from "@/components/Locked";
 import ModelFooter from "@/components/ModelFooter";
 import PreviewNote from "@/components/PreviewNote";
@@ -13,7 +14,7 @@ import StatTile from "@/components/StatTile";
 import Term from "@/components/Term";
 import { lineOption, sig, weeklyPoints } from "@/lib/charts";
 import { assetBySlug, coinName, dollars, price } from "@/lib/crypto-display";
-import { type CycleAnchor, type TrendDay, cryptoCycle, cryptoHistory, cryptoTrend, cryptoUniverse, cryptoUniversePair } from "@/lib/data/crypto";
+import { type CycleAnchor, type TrendDay, cryptoCycle, cryptoEvents, cryptoHistory, cryptoTrend, cryptoUniverse, cryptoUniversePair, regulatorNews } from "@/lib/data/crypto";
 import { NONE, date, int, num, pct, percent, ratio, tone } from "@/lib/format";
 import type { ModelName } from "@/lib/registry";
 import { decodeSegment } from "@/lib/params";
@@ -42,11 +43,15 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
   ]);
   const u = universeRow?.access.allowed ? universeRow.data : null;
   const listedCount = universeDay?.access.allowed ? Object.values(universeDay.data?.pairs ?? {}).filter((r) => r.eligible).length : 0;
-  const covered = asset.core || Boolean(u?.deep);
-  const [history, cycle, trend] = await Promise.all([
+  // The chart library covers a coin daily in deep coverage, and on Sundays once it has ever been listed (decision 0029).
+  const covered = asset.core || Boolean(u?.deep) || Boolean(u?.listed_since);
+  const weeklyOnly = !asset.core && !u?.deep && Boolean(u?.listed_since);
+  const [history, cycle, trend, events, releases] = await Promise.all([
     cryptoHistory(viewer, asset.pair),
     asset.cycle && covered ? cryptoCycle(viewer, asset.pair) : null,
     isBtc ? cryptoTrend(viewer, asset.pair) : null,
+    asset.quote === "USD" ? cryptoEvents(viewer, { pair: asset.pair, limit: 12 }) : null,
+    asset.quote === "USD" ? regulatorNews(viewer, { pair: asset.pair, limit: 5 }) : null,
   ]);
   const name = coinName(asset, t);
   const rows = history.data ?? [];
@@ -61,7 +66,7 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
   const libCharts = CHARTS.filter((c) => isLive(c) && asset.quote === "USD" && covered
     && (c.assets === "usd" || (c.assets === "alts" && asset.slug !== "btc") || (c.assets === "btc" && asset.slug === "btc")));
   const unit = asset.quote === "USD" ? "USD" : "BTC";
-  const models: ModelName[] = ["crypto_market", ...(asset.quote === "USD" ? (["crypto_universe"] as const) : []),
+  const models: ModelName[] = ["crypto_market", ...(asset.quote === "USD" ? (["crypto_universe", "crypto_events"] as const) : []),
     ...(cycle ? (["crypto_cycle"] as const) : []), ...(isBtc ? (["crypto_trend_bands"] as const) : [])];
 
   const anchorLabel = (a: CycleAnchor) => t(`cryptoAsset.kind_${a.kind}` as never, { n: a.epoch } as never);
@@ -366,8 +371,9 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
         </>
       )}
       {asset.quote === "USD" && asset.kind === "coin" && !covered && history.access.allowed && (
-        <p className="notice" style={{ marginTop: 32 }}>{t("coin.notDeep", { name, top: 25 })}</p>
+        <p className="notice" style={{ marginTop: 32 }}>{t("coin.notCovered", { name })}</p>
       )}
+      {weeklyOnly && <p className="small muted" style={{ marginTop: 32 }}>{t("coin.weeklyCharts", { name, top: 25 })}</p>}
       {covered && u?.deep_since && !asset.core && <p className="small muted" style={{ marginTop: 32 }}>{t("coin.deepSince", { date: date(u.deep_since) })}</p>}
       {libCharts.length > 0 && (
         <section style={{ marginTop: 40 }}>
@@ -385,6 +391,20 @@ export default async function CryptoAssetPage({ params }: { params: Promise<{ as
               );
             })}
           </div>
+        </section>
+      )}
+      {events?.access.allowed && (
+        <section style={{ marginTop: 40 }}>
+          <div className="section-head"><h2>{t("events.title")}</h2></div>
+          <p className="section-sub">{t("events.coinIntro", { name })}</p>
+          <EventList events={events.data ?? []} showCoin={false} />
+          {releases?.access.allowed && (releases.data ?? []).length > 0 && (
+            <>
+              <h3>{t("events.regulatorsTitle")}</h3>
+              <p className="small muted">{t("events.coinRegulatorsIntro", { name })}</p>
+              <RegulatorList news={releases.data ?? []} />
+            </>
+          )}
         </section>
       )}
       <ModelFooter models={models} shownAbove={["crypto_risk"]} />

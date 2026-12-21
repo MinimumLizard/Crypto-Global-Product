@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Constructed for the tests in the shape of the SEC's press-release feed (RSS 2.0); not the SEC's own text. -->
+<rss version="2.0">
+  <channel>
+    <title>Press Releases</title>
+    <link>https://www.sec.gov/newsroom/press-releases</link>
+    <description>Constructed test feed</description>
+    <item>
+      <title>SEC Staff Issues Statement on Crypto Asset Custody</title>
+      <link>https://www.sec.gov/newsroom/press-releases/2026-901</link>
+      <description><![CDATA[<p>The staff discussed how broker-dealers may hold <b>crypto assets</b> such as bitcoin and ether.</p>]]></description>
+      <pubDate>Thu, 17 Dec 2026 14:30:00 -0500</pubDate>
+      <guid isPermaLink="false">2026-901</guid>
+    </item>
+    <item>
+      <title>SEC Announces Agenda for Small Business Forum</title>
+      <link>https://www.sec.gov/newsroom/press-releases/2026-900</link>
+      <description>The forum will be held in March.</description>
+      <pubDate>Wed, 16 Dec 2026 10:00:00 -0500</pubDate>
+      <guid isPermaLink="false">2026-900</guid>
+    </item>
+    <item>
+      <title>SEC Announces Agenda for Small Business Forum</title>
+      <link>https://www.sec.gov/newsroom/press-releases/2026-900</link>
+      <description>The same item twice, as feeds sometimes repeat one.</description>
+      <pubDate>Wed, 16 Dec 2026 10:00:00 -0500</pubDate>
+      <guid isPermaLink="false">2026-900</guid>
+    </item>
+  </channel>
+</rss>

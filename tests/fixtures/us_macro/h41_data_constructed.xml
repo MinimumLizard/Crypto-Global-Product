@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Constructed for the tests in the shape of the Board's SDMX data file in FRB_h41_xml.zip; not the Board's figures. -->
+<message:MessageGroup xmlns:message="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message"
+    xmlns:common="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/common"
+    xmlns:frb="http://www.federalreserve.gov/structure/compact/common"
+    xmlns:kf="http://www.federalreserve.gov/structure/compact/H41_H41">
+  <frb:DataSet id="H41">
+    <kf:Series CURRENCY="USD" FREQ="17" SERIES_NAME="RESPPANWW" UNIT="Currency" UNIT_MULT="1000000">
+      <frb:Annotations>
+        <common:Annotation><common:AnnotationType>Short Description</common:AnnotationType>
+          <common:AnnotationText>Total assets: Wednesday level</common:AnnotationText></common:Annotation>
+      </frb:Annotations>
+      <frb:Obs OBS_STATUS="A" OBS_VALUE="6500000" TIME_PERIOD="2010-12-29" />
+      <frb:Obs OBS_STATUS="A" OBS_VALUE="6600000" TIME_PERIOD="2026-12-09" />
+      <frb:Obs OBS_STATUS="A" OBS_VALUE="6610000" TIME_PERIOD="2026-12-16" />
+    </kf:Series>
+    <kf:Series CURRENCY="USD" FREQ="17" SERIES_NAME="RESH4RRAWW" UNIT="Currency" UNIT_MULT="1000000">
+      <frb:Annotations>
+        <common:Annotation><common:AnnotationType>Short Description</common:AnnotationType>
+          <common:AnnotationText>Reverse repurchase agreements: Wednesday level</common:AnnotationText></common:Annotation>
+      </frb:Annotations>
+      <frb:Obs OBS_STATUS="A" OBS_VALUE="300000" TIME_PERIOD="2026-12-09" />
+      <frb:Obs OBS_STATUS="A" OBS_VALUE="310000" TIME_PERIOD="2026-12-16" />
+    </kf:Series>
+    <kf:Series CURRENCY="USD" FREQ="17" SERIES_NAME="RESH4RRFWW" UNIT="Currency" UNIT_MULT="1000000">
+      <frb:Annotations>
+        <common:Annotation><common:AnnotationType>Short Description</common:AnnotationType>
+          <common:AnnotationText>Reverse repurchase agreements: Foreign official and international accounts: Wednesday level</common:AnnotationText></common:Annotation>
+      </frb:Annotations>
+      <frb:Obs OBS_STATUS="A" OBS_VALUE="200000" TIME_PERIOD="2026-12-16" />
+    </kf:Series>
+    <kf:Series CURRENCY="USD" FREQ="17" SERIES_NAME="RESPPALGUOXAWW" UNIT="Currency" UNIT_MULT="1000000">
+      <frb:Annotations>
+        <common:Annotation><common:AnnotationType>Short Description</common:AnnotationType>
+          <common:AnnotationText>Gold certificate account: Wednesday level</common:AnnotationText></common:Annotation>
+      </frb:Annotations>
+      <frb:Obs OBS_STATUS="ND" OBS_VALUE="ND" TIME_PERIOD="2026-12-16" />
+    </kf:Series>
+  </frb:DataSet>
+</message:MessageGroup>

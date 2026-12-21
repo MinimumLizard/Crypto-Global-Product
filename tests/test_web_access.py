@@ -6,7 +6,7 @@ import pytest
 pytestmark = pytest.mark.db
 
 
-PLATFORM_SCHEMAS = {"ops", "models", "community", "crypto", "bitcoin"}
+PLATFORM_SCHEMAS = {"ops", "models", "community", "crypto", "bitcoin", "macro"}
 
 
 def _user_schemas(conn) -> set[str]:

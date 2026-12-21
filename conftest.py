@@ -73,14 +73,18 @@ class CryptoInputs:
     deep:   {pair: first deep day}: served as models.crypto_universe_daily for models whose pairs are "deep"
             (default: every pair in `closes`, from its first day)."""
 
-    def __init__(self, closes: dict[str, dict], params: dict | None = None, deep: dict | None = None):
+    def __init__(self, closes: dict[str, dict], params: dict | None = None, deep: dict | None = None,
+                 listed: dict | None = None):
         self.closes = closes
         self.params = dict(params or {})
         self.deep = deep
+        self.listed = listed or {}          # {pair: first listed day}: models with weekly_pairs "listed"
 
     def rows(self, dataset, columns="*", where="", params=(), order_by="", group_by=""):
         args = list(params)
         as_of = args.pop(0) if "day <= %s" in where else None
+        if dataset == "models.crypto_universe_daily" and "listed_since" in where:
+            return [{"pair": pair} for pair, since in sorted(self.listed.items()) if as_of is None or since <= as_of]
         if dataset == "models.crypto_universe_daily":
             deep = self.deep if self.deep is not None else {p: min(c) for p, c in self.closes.items() if c}
             return [{"pair": pair} for pair, since in sorted(deep.items()) if as_of is None or since <= as_of]
@@ -118,13 +122,13 @@ def model_parameters(name: str) -> dict:
 
 
 def assert_point_in_time(compute, closes: dict, params: dict, cut: dt.date, tables: dict[str, list[str]],
-                         deep: dict | None = None):
+                         deep: dict | None = None, listed: dict | None = None):
     """A row for day D must not change when later days arrive: compute on the closes up to `cut` and on all of them,
     and require every row up to `cut` to be identical (and present in both). tables: {table: its key columns}."""
     import math
 
-    before = compute(CryptoInputs(closes, params, deep), cut)
-    after = compute(CryptoInputs(closes, params, deep), None)
+    before = compute(CryptoInputs(closes, params, deep, listed), cut)
+    after = compute(CryptoInputs(closes, params, deep, listed), None)
 
     def same(a, b):
         if isinstance(a, float) and isinstance(b, float):

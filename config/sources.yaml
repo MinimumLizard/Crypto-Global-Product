@@ -184,6 +184,28 @@ alternative_me_fng:
     attribution: "Source: alternative.me Crypto Fear & Greed Index"
   datasets: []
 
+us_regulators:
+  name: US Securities and Exchange Commission press releases (RSS)
+  homepage: https://www.sec.gov/about/secrss.shtml
+  enabled: true
+  rights:
+    status: allowed
+    evidence: >-
+      SEC privacy page: information on sec.gov "is considered public information and may be copied or further
+      distributed by users of the web site without the SEC's permission"; it asks for "appropriate citation to the SEC
+      as the source". Automated access: "no more than 10 requests per second"; the SEC "does not allow 'unclassified'
+      bots", so the collector makes one request a run with the platform's honest User-Agent. The CFTC's releases are
+      public domain too ("Government information at the CFTC website is in the public domain", cftc.gov/webpolicy),
+      but its RSS feeds have been "temporarily disabled" since October 2026.
+    url: https://www.sec.gov/privacy
+    checked: 2026-12-19
+    attribution: "Source: U.S. Securities and Exchange Commission"
+  datasets: [crypto.regulator_release]
+  notes: >-
+    Feeds the coin event feed (model crypto_events, decision 0029): releases that mention crypto-assets, tagged with
+    the coins they name. If the SEC refuses the requests (it may ask automated clients to declare a contact), the run
+    fails with its answer; the owners then decide what contact to declare.
+
 # --- Researched 2026-11-01 for the chart library (docs/charts.md) ------------------------------------------------
 
 mempool_space:
@@ -218,7 +240,7 @@ open_bitcoin_metrics:
 us_treasury_fiscal_data:
   name: US Treasury Fiscal Data API (Daily Treasury Statement, Treasury General Account)
   homepage: https://fiscaldata.treasury.gov/
-  enabled: false
+  enabled: true
   rights:
     status: allowed
     evidence: >-
@@ -227,12 +249,14 @@ us_treasury_fiscal_data:
     url: https://fiscaldata.treasury.gov/api-documentation/
     checked: 2026-11-01
     attribution: "Source: U.S. Department of the Treasury, Fiscal Data"
-  datasets: []
+  datasets: [macro.observation]
+  notes: >-
+    Feeds the macro charts (model us_macro, decision 0029): the Treasury General Account's closing balance each day, from the Daily Treasury Statement's operating cash balance table.
 
 us_treasury_yields:
   name: US Treasury daily par yield curve
   homepage: https://home.treasury.gov/resource-center/data-chart-center/interest-rates
-  enabled: false
+  enabled: true
   rights:
     status: allowed
     evidence: >-
@@ -241,12 +265,14 @@ us_treasury_yields:
     url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates
     checked: 2026-11-01
     attribution: "Source: U.S. Department of the Treasury"
-  datasets: []
+  datasets: [macro.observation]
+  notes: >-
+    Feeds the macro charts (model us_macro, decision 0029): the daily par yield curve, one XML file per year.
 
 federal_reserve_board:
   name: Federal Reserve Board Data Download Program (H.4.1 balance sheet, H.6 money stock, H.15 rates)
   homepage: https://www.federalreserve.gov/datadownload/
-  enabled: false
+  enabled: true
   rights:
     status: allowed
     evidence: >-
@@ -255,12 +281,14 @@ federal_reserve_board:
     url: https://www.federalreserve.gov/disclaimer.htm
     checked: 2026-11-01
     attribution: "Source: Board of Governors of the Federal Reserve System"
-  datasets: []
+  datasets: [macro.observation]
+  notes: >-
+    Feeds the macro charts (model us_macro, decision 0029): total assets and reverse repurchase agreements, Wednesday levels, from the H.4.1 release's XML zip (the Data Download Program is being retired: its package links stop on 31 March 2027, and the Board points to the XML on its release pages). Run weekly, after the Thursday release.
 
 bls:
   name: US Bureau of Labor Statistics public data API (CPI, unemployment)
   homepage: https://www.bls.gov/developers/
-  enabled: false
+  enabled: true
   rights:
     status: allowed
     evidence: >-
@@ -268,9 +296,11 @@ bls:
       Statistics". API terms require stating "BLS.gov cannot vouch for the data or analyses derived from these
       data after the data have been retrieved from BLS.gov." Version 2 needs a free registration key.
     url: https://www.bls.gov/opub/copyright-information.htm
-    checked: 2026-11-01
+    checked: 2026-12-19
     attribution: "Source: U.S. Bureau of Labor Statistics. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov."
-  datasets: []
+  datasets: [macro.observation]
+  notes: >-
+    Feeds the macro charts (model us_macro, decision 0029): CPI, core CPI and the unemployment rate from version 1 of the public API, which needs no key (version 2's key would be sent in the request and archived with it).
 
 nyfed_markets:
   name: New York Fed markets data (overnight reverse repo, SOFR)

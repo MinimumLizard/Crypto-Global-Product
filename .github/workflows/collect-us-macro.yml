@@ -1,0 +1,52 @@
+# US macro figures from the agencies themselves, for the macro charts (model us_macro, decision 0029): the Treasury's
+# cash account and yield curve every evening (US time), BLS prices and jobs daily, and the Fed's H.4.1 once a week,
+# after its Thursday release (the whole history comes as one zip, so it is not fetched more often than it changes).
+name: "Collect: US macro"
+
+on:
+  schedule:
+    - cron: "15 23 * * 1-5"     # Treasury: cash account and yields, after the US working day
+    - cron: "30 15 * * *"       # BLS: CPI and unemployment (a few days a month bring new figures)
+    - cron: "45 2 * * 5"        # Fed H.4.1: Friday morning UTC, after Thursday's 4:30 p.m. Eastern release
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Which agency to collect from now
+        type: choice
+        required: true
+        default: us_treasury_yields
+        options: [us_treasury_fiscal_data, us_treasury_yields, bls, federal_reserve_board]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-us-macro
+  cancel-in-progress: false
+
+jobs:
+  treasury-cash:
+    if: github.event_name == 'schedule' && github.event.schedule == '15 23 * * 1-5'
+    uses: ./.github/workflows/_run.yml
+    with: { command: data_platform.jobs.collect us_treasury_fiscal_data, timeout: 15 }
+    secrets: inherit
+  treasury-yields:
+    if: github.event_name == 'schedule' && github.event.schedule == '15 23 * * 1-5'
+    uses: ./.github/workflows/_run.yml
+    with: { command: data_platform.jobs.collect us_treasury_yields, timeout: 15 }
+    secrets: inherit
+  bls:
+    if: github.event_name == 'schedule' && github.event.schedule == '30 15 * * *'
+    uses: ./.github/workflows/_run.yml
+    with: { command: data_platform.jobs.collect bls, timeout: 10 }
+    secrets: inherit
+  fed:
+    if: github.event_name == 'schedule' && github.event.schedule == '45 2 * * 5'
+    uses: ./.github/workflows/_run.yml
+    with: { command: data_platform.jobs.collect federal_reserve_board, timeout: 15 }
+    secrets: inherit
+  by-hand:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/_run.yml
+    with: { command: "data_platform.jobs.collect ${{ inputs.source }}", timeout: 30 }
+    secrets: inherit

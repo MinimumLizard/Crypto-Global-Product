@@ -147,6 +147,10 @@
       "title": "The whole market by size",
       "summary": "The 1,000 largest crypto-assets by market capitalisation each day, with each coin's share of the total, its sector, and the sizes of bitcoin, stablecoins and every sector."
     },
+    "crypto_events": {
+      "title": "What happened to each coin",
+      "summary": "A dated list of each coin's events from our own data (listings, record closes, unusually large moves, deep falls) and the US Securities and Exchange Commission's releases about crypto-assets."
+    },
     "crypto_cycle": {
       "title": "Crypto cycles and long averages",
       "summary": "Long moving averages, the Pi cycle lines and the days they crossed, the bitcoin halvings, each cycle's peak and low, and monthly returns."
@@ -162,6 +166,14 @@
     "btc_network": {
       "title": "The Bitcoin network: supply, issuance and mining",
       "summary": "Bitcoin's supply, daily issuance, inflation, stock-to-flow, difficulty, hash rate and the halving countdown, read from the Bitcoin network itself, with the Puell multiple."
+    },
+    "crypto_breadth": {
+      "title": "How widely the coins move together",
+      "summary": "Across every listed coin: the share above their long averages, up over a month and ahead of bitcoin; each sector as an equal-weighted index; and how closely the most traded coins move together."
+    },
+    "us_macro": {
+      "title": "US macro figures",
+      "summary": "Net liquidity from the Fed's balance sheet and the Treasury's account, US government bond yields and the curve, and inflation and unemployment, from the agencies themselves."
     }
   },
   "errors": {
@@ -358,7 +370,20 @@
       "network": "The Bitcoin network",
       "networkIntro": "Read from the Bitcoin network itself, on the last complete day.",
       "networkLocked": "Bitcoin's supply, issuance, mining and the halving countdown are part of the Charts plan.",
-      "traded": "Traded, typical day"
+      "traded": "Traded, typical day",
+      "events": "This week's events",
+      "eventsIntro": "What happened to the listed coins over the seven days, from our own data.",
+      "seeMarkets": "See every listed coin",
+      "breadth": "Across the market",
+      "breadthIntro": "How many of the listed coins took part this week.",
+      "breadthCoins": "Listed coins measured",
+      "breadthLocked": "Market breadth, sector indices and the correlation table are part of the Charts plan.",
+      "breadthAbove200": "Above their 200-day average",
+      "breadthAhead": "Ahead of bitcoin over 90 days",
+      "breadthCorr": "Average correlation with bitcoin",
+      "macro": "US money and rates",
+      "macroIntro": "The latest figures from the Federal Reserve, the Treasury and the Bureau of Labor Statistics.",
+      "macroLocked": "Net liquidity, Treasury yields and inflation, from the US agencies, are part of the Charts plan."
     }
   },
   "crypto": {
@@ -567,6 +592,10 @@
         "title": "Against bitcoin",
         "intro": "Each coin measured against bitcoin: its price in bitcoin, and how closely the two move."
       },
+      "breadth": {
+        "title": "Across the market",
+        "intro": "Every listed coin at once: how many are rising, how each sector has done as a group, and how closely the coins move together."
+      },
       "network": {
         "title": "The Bitcoin network",
         "intro": "Supply, new issuance and mining power, read from the Bitcoin network itself."
@@ -644,7 +673,25 @@
       "latestPath": "Latest cycle",
       "multiple": "Multiple of the starting close",
       "sameDay": "{value} on the same day",
-      "daysSinceHigh": "Days since the highest close"
+      "daysSinceHigh": "Days since the highest close",
+      "show": "Show",
+      "weeklyNote": "{name}'s charts have one figure a week, at each Sunday's close; the most traded coins have one every day.",
+      "sharesAxis": "Share of coins",
+      "share": "{value} of {n} coins",
+      "indexAxis": "Index (100 at start)",
+      "sinceStart": "since its start on {date}",
+      "breadthLines": {
+        "above_50d": "Above 50-day average",
+        "above_200d": "Above 200-day average",
+        "up_30d": "Up over 30 days",
+        "ahead_btc_90d": "Ahead of bitcoin over 90 days"
+      },
+      "avgCorr": "Average correlation with bitcoin (90 days)",
+      "corrAsOf": "The 90 days to Sunday {date}.",
+      "sectorAll": "All listed coins",
+      "members": "coins today",
+      "noBreadth": "Not computed yet.",
+      "across": "Across {n} listed coins on {date}."
     },
     "lines": {
       "sma_350": "350-day average",
@@ -1017,10 +1064,10 @@
       },
       "net-liquidity": {
         "title": "Federal Reserve net liquidity",
-        "summary": "The Federal Reserve's balance sheet minus the Treasury's account and reverse repos.",
+        "summary": "The Federal Reserve's total assets minus the Treasury's account and reverse repos, each Wednesday, beside bitcoin.",
         "what": "A common measure of how much money the US central bank is providing to markets.",
-        "how": "The Fed's total assets (weekly) minus the Treasury General Account and the overnight reverse repo facility.",
-        "read": "One of several ways to describe liquidity; its link with asset prices is debated."
+        "how": "Each Wednesday: the Fed's total assets less reverse repurchase agreements (both from its weekly H.4.1 release) less the Treasury General Account's closing balance that day (from the Treasury's own daily statement).",
+        "read": "One of several ways to describe liquidity. It leaves out other lines of the balance sheet, and whether it moves crypto prices is debated: two lines moving together does not show that one causes the other."
       },
       "money-supply": {
         "title": "Money supply (M2)",
@@ -1031,17 +1078,17 @@
       },
       "rates-yield-curve": {
         "title": "Interest rates and the yield curve",
-        "summary": "The Fed funds rate and US Treasury yields, and the gap between long and short yields.",
+        "summary": "US Treasury yields from 3 months to 30 years, the curve today against a year ago, and the gap between long and short yields.",
         "what": "The cost of money in the US and the shape of the yield curve.",
-        "how": "Treasury par yields (2, 10 years and 3 months) and their differences.",
-        "read": "An inverted curve has preceded some recessions, with long and uneven lags."
+        "how": "The Treasury's daily par yields; spreads are the 10-year yield less the 2-year and less the 3-month yield, in percentage points.",
+        "read": "An inverted curve (a negative spread) has come before some recessions, with long and uneven delays, and not before others."
       },
       "inflation-jobs": {
         "title": "Inflation and jobs",
         "summary": "US consumer price inflation and unemployment.",
         "what": "Two figures that shape interest-rate decisions.",
-        "how": "The Bureau of Labor Statistics' CPI (year-on-year change) and unemployment rate.",
-        "read": "Monthly figures are revised after publication."
+        "how": "The Bureau of Labor Statistics' consumer price index for all urban consumers: the change over 12 months for all items and for all items less food and energy; and the unemployment rate (seasonally adjusted).",
+        "read": "Monthly figures are published about two weeks after the month ends, and some are revised later."
       },
       "equities": {
         "title": "Stock markets",
@@ -1056,7 +1103,62 @@
         "what": "How crypto compares with the dollar and gold.",
         "how": "Daily closes from a licensed vendor.",
         "read": "Needs a display licence."
+      },
+      "market-breadth": {
+        "title": "Market breadth",
+        "summary": "The share of listed coins above their 50- and 200-day averages, up over 30 days and ahead of bitcoin over 90 days.",
+        "what": "Whether a move is shared by most coins or carried by a few. A rising bitcoin with few coins above their averages is a narrow move; most coins above them is a broad one.",
+        "how": "Each day, among the coins listed that day: the share closing above their simple 50-day (200-day) average, the share above their close 30 days earlier, and the share whose 90-day change beats bitcoin's. A share needs at least 5 coins that can be measured.",
+        "read": "Breadth describes how many coins took part, not how far they moved. Bitstamp listed few coins in the early years, so the oldest readings rest on a handful of coins."
+      },
+      "sector-indices": {
+        "title": "Sector indices",
+        "summary": "Each sector's listed coins as one equal-weighted index from 100, and all listed coins together.",
+        "what": "How the typical coin in each sector has done, so that payments coins, platforms, memes and the rest can be compared.",
+        "how": "Each day's change is the plain average of the day's change of the sector's coins that were listed the day before. The index starts at 100 once 3 coins can be measured, and coins join and leave as the list changes.",
+        "read": "Equal weights mean a small coin counts as much as a large one, so the index shows the typical coin rather than the biggest. Sectors start on different days, so compare their changes over the same period rather than their levels."
+      },
+      "correlation-table": {
+        "title": "Correlation table",
+        "summary": "How closely each pair of the 20 most traded listed coins has moved together over the last 90 days, from −1 to 1.",
+        "what": "Which coins tend to move with each other. Values near 1 mean their daily moves have lined up closely; near 0, hardly at all.",
+        "how": "Every Sunday, the 20 listed coins that traded most on Bitstamp: for each pair, the Pearson correlation of daily log returns over the last 90 days, with at least 60 days on which both traded.",
+        "read": "Correlation measures whether moves line up, not how big they are, and it changes over time. Most coins have moved closely with bitcoin for most of their history."
       }
+    },
+    "macro": {
+      "strip": "Latest US figures",
+      "net": "Net liquidity",
+      "tenYear": "10-year Treasury yield",
+      "cpi": "Inflation (CPI, 12 months)",
+      "unemployment": "Unemployment rate",
+      "weekOf": "week of {date}",
+      "on": "{date}",
+      "monthOf": "{date}",
+      "sources": "Sources: Board of Governors of the Federal Reserve System; U.S. Department of the Treasury; U.S. Bureau of Labor Statistics. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.",
+      "lines": {
+        "net_liquidity": "Net liquidity",
+        "fed_total_assets": "Fed total assets",
+        "tga_wednesday": "Treasury General Account",
+        "fed_reverse_repos": "Reverse repos",
+        "ust_3m": "3-month",
+        "ust_2y": "2-year",
+        "ust_10y": "10-year",
+        "ust_30y": "30-year",
+        "spread_10y_2y": "10-year less 2-year",
+        "spread_10y_3m": "10-year less 3-month",
+        "cpi_yoy": "All items",
+        "core_cpi_yoy": "Less food and energy",
+        "unemployment": "Unemployment rate"
+      },
+      "bitcoin": "Bitcoin (US dollars, weekly)",
+      "parts": "The parts",
+      "curveNow": "Latest ({date})",
+      "curveYearAgo": "A year earlier ({date})",
+      "curve": "The yield curve",
+      "spreads": "Spreads (percentage points)",
+      "maturity": "Maturity",
+      "noData": "No figures collected yet."
     }
   },
   "basics": {
@@ -1543,7 +1645,9 @@
     "unranked": "Coins are listed in the order of the ten best-known coins until the daily ranking has been computed.",
     "coverage": "We cover every coin Bitstamp prices in US dollars: {listed} listed here, {thin} traded too thinly, {pegged} stablecoins and gold tokens. Bitstamp adds and removes coins over time; so do we, automatically.",
     "sectorBig": "The large figure in each box is the middle coin's change over 7 days. Choose a sector to list its coins.",
-    "marketCap": "Market cap"
+    "marketCap": "Market cap",
+    "sectorIndexLink": "Each sector as an index over time",
+    "breadthLink": "Market breadth"
   },
   "portfolio": {
     "title": "My coins",
@@ -1599,8 +1703,9 @@
     "listed": "Listed",
     "notListed": "Not listed: {reason}",
     "pegged": "Listed apart (a stablecoin or pegged token)",
-    "notDeep": "The chart library covers the most traded coins in full. {name} is not among them yet: it joins once it ranks in the top {top} at a month's end, and stays from then on.",
-    "deepSince": "In the chart library since {date}."
+    "deepSince": "In the chart library since {date}.",
+    "notCovered": "The chart library covers every coin once it has been listed. {name} has not been listed yet: it trades too little, too seldom or too recently on our price source.",
+    "weeklyCharts": "The chart library shows {name} with one figure a week (each Sunday's close). The coins that rank in the top {top} by trading at a month's end get a figure every day."
   },
   "wholeMarket": {
     "title": "The whole crypto market",
@@ -1632,5 +1737,37 @@
     "attribution": "Data provided by CoinMarketCap.com: prices are averages across exchanges, taken shortly after 00:00 UTC, so they differ a little from the Bitstamp closes on the rest of this site.",
     "link": "The whole market by size",
     "line": "The whole market: {cap} across the {n, number} largest coins, {btc} of it bitcoin."
+  },
+  "events": {
+    "title": "What happened",
+    "latestTitle": "Latest events",
+    "latestIntro": "The past two weeks across the listed coins, from our own data: new highs after a quiet spell, unusually large one-day moves, deep falls, and coins joining or leaving the list.",
+    "coinIntro": "{name}'s events from our own data, newest first. Each describes what happened; none says what comes next.",
+    "regulatorsTitle": "From US regulators",
+    "regulatorsIntro": "Press releases from the US Securities and Exchange Commission that mention crypto-assets.",
+    "coinRegulatorsIntro": "Press releases from the US Securities and Exchange Commission that name {name}.",
+    "none": "No events in this period.",
+    "noReleases": "No releases yet.",
+    "releasesSource": "Source: U.S. Securities and Exchange Commission. Titles are the SEC's own; links open sec.gov.",
+    "agency": {
+      "sec": "SEC",
+      "cftc": "CFTC"
+    },
+    "kinds": {
+      "first_close": "price history on our source starts at {value}.",
+      "listed": "began trading enough to be listed beside the other coins.",
+      "unlisted": "is no longer listed beside the other coins. Why: {reason}.",
+      "deep_coverage": "the chart library began covering it every day.",
+      "record_close": "closed at a new high of {value}, the first in at least 30 days.",
+      "big_rise": "rose {value} in a day, an unusually large move for this coin.",
+      "big_fall": "fell {value} in a day, an unusually large move for this coin.",
+      "drawdown_50": "closed {value} below its highest close: less than half of it.",
+      "drawdown_75": "closed {value} below its highest close: less than a quarter of it.",
+      "exchange_added": "Bitstamp began trading it in US dollars.",
+      "exchange_removed": "Bitstamp stopped listing it in US dollars.",
+      "exchange_off": "Bitstamp switched off trading in it.",
+      "halving": "the reward for each new block halved (halving {value}).",
+      "unlistedPlain": "is no longer listed beside the other coins."
+    }
   }
 }

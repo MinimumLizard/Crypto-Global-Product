@@ -8,7 +8,7 @@ import datetime as dt
 import numpy as np
 import pandas as pd
 
-from .._lib.crypto import HALVINGS, chosen_pairs, closes, ema, epoch_of, sma, weekly_sma_and_ema
+from .._lib.crypto import HALVINGS, chosen_pairs, closes, weekly_pairs, ema, epoch_of, sma, weekly_sma_and_ema
 
 
 def _f(v) -> float | None:
@@ -126,10 +126,14 @@ def monthly(pair: str, s: pd.Series) -> list[dict]:
 def compute(inputs, as_of):
     p = inputs.params
     daily, events, anchor_rows, months = [], [], [], []
-    for pair, s in sorted(closes(inputs, as_of, chosen_pairs(inputs, as_of)).items()):
+    deep = chosen_pairs(inputs, as_of)
+    weekly = weekly_pairs(inputs, as_of, deep)
+    pairs = (deep or []) + weekly if deep is not None else None
+    for pair, s in sorted(closes(inputs, as_of, pairs).items()):
         lines = daily_lines(s, p)
+        only_sundays = pair in weekly       # listed but not in deep coverage: Sunday rows only (METHOD.md)
         for day, r in lines.iterrows():
-            if np.isnan(r["close"]):
+            if np.isnan(r["close"]) or (only_sundays and day.dayofweek != 6):
                 continue
             d = day.date()
             row = {"pair": pair, "day": d, **{c: _f(r[c]) for c in lines.columns}}
@@ -143,7 +147,7 @@ def compute(inputs, as_of):
             daily.append(row)
         for day, kind in crossings(lines):
             events.append({"pair": pair, "day": day.date(), "kind": kind, "close": float(s.loc[day])})
-        anchor_rows += anchors(pair, s)
+        anchor_rows += [a for a in anchors(pair, s) if not only_sundays or a["day"].weekday() == 6]
         months += monthly(pair, s)
     return {"models.crypto_cycle_daily": daily, "models.crypto_cycle_event": events,
             "models.crypto_cycle_anchor": anchor_rows, "models.crypto_cycle_monthly": months}

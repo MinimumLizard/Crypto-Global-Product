@@ -117,3 +117,22 @@ def test_the_model_runs_on_the_database(conn, store):
     n = {t: conn.execute(f"select count(*) n from models.{t}").fetchone()["n"]
          for t in ("crypto_cycle_daily", "crypto_cycle_anchor", "crypto_cycle_monthly")}
     assert n["crypto_cycle_daily"] == len(history) and n["crypto_cycle_monthly"] == 30 and n["crypto_cycle_anchor"] > 0
+
+
+def test_a_listed_coin_outside_deep_coverage_gets_sunday_rows_but_every_crossing_and_month():
+    import datetime as dt
+
+    from conftest import CryptoInputs, synthetic_btc
+
+    btc = synthetic_btc(start=dt.date(2019, 1, 1))
+    alt = {d: v / 1000 for d, v in btc.items()}
+    p = model_parameters("crypto_cycle")
+    out = cc.compute(CryptoInputs({"btcusd": btc, "aaausd": alt}, p, {"btcusd": dt.date(2019, 1, 1)},
+                                  {"aaausd": dt.date(2019, 2, 1)}), None)
+    daily = [r for r in out["models.crypto_cycle_daily"] if r["pair"] == "aaausd"]
+    assert daily and all(r["day"].weekday() == 6 for r in daily)
+    assert all(r["day"].weekday() == 6 for r in out["models.crypto_cycle_anchor"] if r["pair"] == "aaausd")
+    months = [r for r in out["models.crypto_cycle_monthly"] if r["pair"] == "aaausd"]
+    assert len(months) == len([r for r in out["models.crypto_cycle_monthly"] if r["pair"] == "btcusd"])
+    events = {(r["day"], r["kind"]) for r in out["models.crypto_cycle_event"] if r["pair"] == "aaausd"}
+    assert events == {(r["day"], r["kind"]) for r in out["models.crypto_cycle_event"] if r["pair"] == "btcusd"}

@@ -49,16 +49,17 @@ export function weeklyPoints<T extends { day: string }>(rows: T[], value: (r: T)
 }
 
 /** Paths laid over one another: x is a number of days, y a multiple of the starting value (log scale). */
-export function overlayOption(paths: { name: string; points: [number, number][]; dashed?: boolean }[], xName: string, yName: string) {
+export function overlayOption(paths: { name: string; points: [number, number][]; dashed?: boolean }[], xName: string, yName: string,
+  opts: { linearY?: boolean } = {}) {
   return {
     animation: false,
     tooltip: { trigger: "axis" },
     legend: LEGEND,
     grid: { left: 52, right: 16, top: TOP_WITH_LEGEND, bottom: 40 },
     xAxis: { type: "value", name: xName, nameLocation: "middle", nameGap: 26, min: 0 },
-    yAxis: { type: "log", name: yName },
+    yAxis: opts.linearY ? { type: "value", name: yName, scale: true } : { type: "log", name: yName },
     series: paths.map((p) => ({
-      name: p.name, type: "line", showSymbol: false, data: p.points,
+      name: p.name, type: "line", showSymbol: opts.linearY ?? false, data: p.points,
       lineStyle: { width: p.dashed ? 1.5 : 2, ...(p.dashed ? { type: "dashed" } : {}) },
     })),
   };

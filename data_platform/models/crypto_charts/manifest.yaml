@@ -12,7 +12,8 @@ versions:
     status: current
     requires_models: { crypto_universe: "1.0.0" }
     parameters:
-      pairs: deep                  # every coin in deep coverage (crypto_universe METHOD.md)
+      pairs: deep                  # daily figures: every coin in deep coverage (crypto_universe METHOD.md)
+      weekly_pairs: listed         # Sunday figures: every other coin ever listed (decision 0029)
       btc_pair: btcusd             # the pair the others are measured against
       annualisation_days: 365      # crypto trades every day of the year
       sma_days: [350, 730]         # long averages behind the multiplier bands (350 days; two years)

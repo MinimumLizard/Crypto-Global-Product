@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-19 — Charts for every coin, events, breadth and US macro (decision 0029)
+
+- **Chart library for every listed coin:** daily lines for the most traded coins, Sunday lines for every other coin
+  that has been listed (migration 0011, `listed_since`). Coin pages say which; chart pages use a drop-down past 12 coins.
+- **Coin event feed** (new model `crypto_events`, free; collector `us_regulators`): new highs, unusually large days,
+  deep falls, listings and Bitstamp's own changes, halvings, and SEC press releases about crypto-assets tagged with the
+  coins they name. On coin pages, the markets page, the weekly e-mail and `/api/v1/crypto/events`.
+- **Across the market** (new model `crypto_breadth`, Charts plan, a week late for free): market breadth, an
+  equal-weighted index per sector, and a weekly correlation table of the 20 most traded coins. Three new chart pages,
+  an e-mail section and `/api/v1/crypto/breadth`.
+- **US macro** (new model `us_macro`, Charts plan, a week late for free; four collectors): net liquidity from the Fed's
+  H.4.1 and the Treasury's cash account, Treasury yields and the curve, CPI and unemployment from the BLS. Three chart
+  pages (net liquidity, rates and the yield curve, inflation and jobs), an e-mail section and `/api/v1/macro`.
+- Migrations 0011 to 0014; new schema `macro`; tier-leak markers and tests for every new model and collector.
+
 ## 2026-12-19 — The whole market, not ten coins (decision 0028)
 
 - **Every coin Bitstamp prices in dollars** is now collected, discovered from Bitstamp's own list each day, instead of

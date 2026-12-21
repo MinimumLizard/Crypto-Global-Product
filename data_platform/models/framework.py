@@ -246,6 +246,8 @@ def _coerce(value, data_type: str):
         return int(value)
     if data_type == "boolean":
         return bool(value)
+    if data_type == "ARRAY":                                                # text[] columns: a list of strings
+        return [v if isinstance(v, str) else str(v) for v in value]
     return value if isinstance(value, str) else str(value)
 
 

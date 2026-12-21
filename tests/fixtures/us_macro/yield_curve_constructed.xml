@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!-- Constructed for the tests in the shape of the Treasury's daily par yield curve XML feed; not its figures. -->
+<feed xml:base="https://home.treasury.gov/" xmlns="http://www.w3.org/2005/Atom"
+      xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices"
+      xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata">
+  <title type="text">DailyTreasuryParYieldCurveRateData</title>
+  <entry>
+    <content type="application/xml">
+      <m:properties>
+        <d:Id m:type="Edm.Int32">9001</d:Id>
+        <d:NEW_DATE m:type="Edm.DateTime">2026-12-17T00:00:00</d:NEW_DATE>
+        <d:BC_1MONTH m:type="Edm.Double">3.95</d:BC_1MONTH>
+        <d:BC_1_5MONTH m:type="Edm.Double">3.93</d:BC_1_5MONTH>
+        <d:BC_3MONTH m:type="Edm.Double">3.90</d:BC_3MONTH>
+        <d:BC_2YEAR m:type="Edm.Double">3.55</d:BC_2YEAR>
+        <d:BC_10YEAR m:type="Edm.Double">4.20</d:BC_10YEAR>
+        <d:BC_30YEAR m:type="Edm.Double">4.70</d:BC_30YEAR>
+        <d:BC_30YEARDISPLAY m:type="Edm.Double">4.70</d:BC_30YEARDISPLAY>
+      </m:properties>
+    </content>
+  </entry>
+  <entry>
+    <content type="application/xml">
+      <m:properties>
+        <d:NEW_DATE m:type="Edm.DateTime">2026-12-18T00:00:00</d:NEW_DATE>
+        <d:BC_3MONTH m:type="Edm.Double">3.91</d:BC_3MONTH>
+        <d:BC_2YEAR m:type="Edm.Double">3.56</d:BC_2YEAR>
+        <d:BC_10YEAR m:type="Edm.Double">4.22</d:BC_10YEAR>
+        <d:BC_20YEAR m:type="Edm.Double" m:null="true" />
+      </m:properties>
+    </content>
+  </entry>
+</feed>

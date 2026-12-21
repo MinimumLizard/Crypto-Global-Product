@@ -5,7 +5,7 @@
 import { type ModelName, type Tier, TIERS, modelEntry } from "./registry";
 
 export const CATEGORIES = [
-  "price", "returns", "cycles", "momentum", "risk", "relative", "network", "marketcap", "onchain", "derivatives", "macro", "tradfi",
+  "price", "returns", "cycles", "momentum", "risk", "relative", "breadth", "network", "marketcap", "onchain", "derivatives", "macro", "tradfi",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -67,6 +67,10 @@ export const CHARTS: ChartSpec[] = [
   live("price-in-bitcoin", "relative", "alts", ["crypto_charts"]),
   live("correlation", "relative", "alts", ["crypto_charts"]),
   live("beta", "relative", "alts", ["crypto_charts"]),
+  // Across the listed coins (decision 0029)
+  live("market-breadth", "breadth", "all", ["crypto_breadth"]),
+  live("sector-indices", "breadth", "all", ["crypto_breadth"]),
+  live("correlation-table", "breadth", "all", ["crypto_breadth"]),
   // The Bitcoin network (free: read from the network itself)
   live("supply-issuance", "network", "btc", ["btc_network"], "network"),
   live("hash-rate", "network", "btc", ["btc_network"], "network"),
@@ -93,10 +97,10 @@ export const CHARTS: ChartSpec[] = [
   planned("funding-rates", "derivatives", "derivatives", "usd"),
   planned("open-interest", "derivatives", "derivatives", "usd"),
   // Macro (US agencies)
-  planned("net-liquidity", "macro", "macro", "all"),
+  live("net-liquidity", "macro", "all", ["us_macro", "crypto_market"], "macro"),
   planned("money-supply", "macro", "macro", "all"),
-  planned("rates-yield-curve", "macro", "macro", "all"),
-  planned("inflation-jobs", "macro", "macro", "all"),
+  live("rates-yield-curve", "macro", "all", ["us_macro"], "macro"),
+  live("inflation-jobs", "macro", "all", ["us_macro"], "macro"),
   // Traditional markets
   planned("equities", "tradfi", "tradfi", "all"),
   planned("dollar-gold", "tradfi", "tradfi", "all"),

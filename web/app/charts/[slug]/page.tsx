@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import ModelFooter from "@/components/ModelFooter";
 import { DATA_COST, chartBySlug, chartTier, isLive } from "@/lib/chart-catalogue";
 import { CRYPTO_ASSETS, type CryptoAsset, assetByPair, assetBySlug } from "@/lib/crypto-display";
-import { deepPairs } from "@/lib/data/crypto";
+import { chartedPairs } from "@/lib/data/crypto";
 import { decodeSegment } from "@/lib/params";
 import { getViewer } from "@/lib/viewer";
 
@@ -21,16 +21,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 // One chart of the library: the chart for the chosen coin, its latest readings, what it shows, how it is calculated,
 // how to read it and its limits, and where its data comes from.
+// Up to this many coins, a row of tabs; beyond it, a drop-down (a form, so it works without the script).
+const TAB_LIMIT = 12;
+
 export default async function ChartPage({ params, searchParams }: {
   params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const spec = chartBySlug(decodeSegment((await params).slug));
   if (!spec) notFound();
   const [t, viewer, query] = await Promise.all([getTranslations(), getViewer(), searchParams]);
-  // The coins this chart can show: every coin in the chart library's deep coverage (crypto_universe), bitcoin first,
-  // then by name; the core coins if the coverage has not been computed yet.
-  const deep = spec.assets === "usd" || spec.assets === "alts" ? await deepPairs(viewer) : null;
-  const covered = (deep?.access.allowed && deep.data?.length ? deep.data.map((p) => assetByPair(p)).filter((a): a is CryptoAsset => !!a)
+  // The coins this chart can show: every coin the chart library covers (crypto_universe: daily for deep coverage,
+  // Sundays for every other listed coin), bitcoin first, then by name; the core coins if coverage is not computed yet.
+  const charted = spec.assets === "usd" || spec.assets === "alts" ? await chartedPairs(viewer) : null;
+  const chartedList = charted?.access.allowed ? [...(charted.data?.daily ?? []), ...(charted.data?.weekly ?? [])] : [];
+  const weeklyOnly = new Set(charted?.access.allowed ? charted.data?.weekly ?? [] : []);
+  const covered = (chartedList.length ? chartedList.map((p) => assetByPair(p)).filter((a): a is CryptoAsset => !!a)
     : CRYPTO_ASSETS).filter((a) => a.quote === "USD" && a.kind === "coin")
     .sort((a, b) => Number(b.slug === "btc") - Number(a.slug === "btc") || a.name.localeCompare(b.name));
   const choices = spec.assets === "usd" ? covered
@@ -51,7 +56,18 @@ export default async function ChartPage({ params, searchParams }: {
         {tier ? <span className={`tier-pill ${tier}`}>{t(`tiers.${tier}`)}</span> : <span className="tier-pill planned">{t("charts.planned")}</span>}
         <span className={`data-badge ${DATA_COST[spec.data]}`}>{t(`charts.data.${spec.data}.short`)}</span>
       </p>
-      {choices.length > 1 && (
+      {choices.length > TAB_LIMIT && (
+        <form className="coin-choice" method="get" action={`/charts/${spec.slug}`}>
+          <label>{t("charts.page.coin")}{" "}
+            <select name="asset" defaultValue={asset?.slug}>
+              {choices.map((a) => <option key={a.slug} value={a.slug}>{a.name} ({a.label.replace("/USD", "")})</option>)}
+            </select>
+          </label>{" "}
+          <button type="submit" className="button">{t("charts.page.show")}</button>
+        </form>
+      )}
+      {asset && weeklyOnly.has(asset.pair) && <p className="small muted">{t("charts.page.weeklyNote", { name })}</p>}
+      {choices.length > 1 && choices.length <= TAB_LIMIT && (
         <nav className="tabs" aria-label={t("charts.page.coin")}>
           {choices.map((a) => (
             <Link key={a.slug} href={`/charts/${spec.slug}?asset=${a.slug}`} aria-current={a.slug === asset?.slug ? "page" : undefined}>
